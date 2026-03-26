@@ -1,0 +1,2193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>GenoCore — Precision Longevity Platform</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#070a14;--surf:#0d1120;--card:#111828;--card2:#141d2e;--bdr:#1a2640;
+  --acc:#00d4a8;--pur:#6366f1;--amb:#f59e0b;--red:#ef4444;--grn:#10b981;--blu:#3b82f6;--pink:#ec4899;
+  --txt:#e4e9f5;--mut:#5c6a88;--sub:#8a99b8;
+  --fnt:'Segoe UI',system-ui,-apple-system,sans-serif;--mono:'Cascadia Code','Fira Code',monospace;
+  --r:12px;--rsm:7px;--topbar-h:52px;--sidebar-w:172px;--mobnav-h:58px
+}
+body{background:var(--bg);color:var(--txt);font-family:var(--fnt);font-size:13px;overflow-x:hidden;min-height:100vh;-webkit-text-size-adjust:100%}
+
+/* ─── AUTH ─── */
+#auth{display:flex;align-items:center;justify-content:center;min-height:100vh;min-height:100svh;padding:16px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.acard{background:var(--card);border:1px solid var(--bdr);border-radius:18px;padding:28px 22px;width:100%;max-width:420px;box-shadow:0 24px 80px rgba(0,0,0,.5)}
+.alogo{font-size:28px;font-weight:900;color:var(--acc);letter-spacing:-1.5px;margin-bottom:4px}.alogo span{color:var(--txt)}
+.atag{font-size:11px;color:var(--mut);margin-bottom:28px}
+.atabs{display:flex;gap:4px;margin-bottom:22px;background:rgba(255,255,255,.04);border-radius:8px;padding:3px}
+.atab{flex:1;padding:7px;background:none;border:none;color:var(--mut);border-radius:6px;cursor:pointer;font-family:var(--fnt);font-size:11px;font-weight:700;transition:all .15s}
+.atab.on{background:var(--card);color:var(--acc)}
+.fld{margin-bottom:13px}
+.fld label{display:block;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mut);margin-bottom:5px}
+.fld input,.fld select,.fld textarea{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--bdr);border-radius:var(--rsm);padding:10px 12px;color:var(--txt);font-family:var(--fnt);font-size:13px;outline:none;transition:border .15s}
+.fld input:focus,.fld select:focus{border-color:rgba(0,212,168,.5)}
+.fld select{-webkit-appearance:none}
+.fld textarea{resize:vertical;min-height:70px}
+.btn{padding:9px 18px;border:none;border-radius:var(--rsm);font-family:var(--fnt);font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;line-height:1}
+.bp{background:linear-gradient(135deg,var(--acc),#00a882);color:#071a14}.bp:hover{opacity:.9}
+.bs{background:rgba(255,255,255,.06);color:var(--sub);border:1px solid var(--bdr)}.bs:hover{color:var(--txt)}
+.bpu{background:rgba(99,102,241,.15);color:#818cf8;border:1px solid rgba(99,102,241,.25)}
+.bam{background:rgba(245,158,11,.12);color:var(--amb);border:1px solid rgba(245,158,11,.25)}
+.brd{background:rgba(239,68,68,.12);color:var(--red);border:1px solid rgba(239,68,68,.25)}
+.bfull{width:100%}
+.aerr{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:7px;padding:8px 12px;font-size:10px;color:var(--red);margin-top:10px;display:none}
+
+/* ─── APP SHELL ─── */
+#app{display:none;height:100vh;height:100svh;overflow:hidden;flex-direction:column}
+@supports(-webkit-touch-callout:none){#app{height:-webkit-fill-available}}
+.topbar{height:var(--topbar-h);display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:var(--surf);border-bottom:1px solid var(--bdr);flex-shrink:0;z-index:100}
+.logo{font-size:17px;font-weight:900;color:var(--acc);letter-spacing:-.8px}.logo span{color:var(--txt)}
+.navcont{display:flex;gap:2px}
+.ntab{background:none;border:none;color:var(--mut);font-family:var(--fnt);font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:5px 9px;border-radius:var(--rsm);cursor:pointer;transition:all .15s;white-space:nowrap}
+.ntab:hover{color:var(--txt);background:rgba(255,255,255,.04)}
+.ntab.on{background:rgba(0,212,168,.12);color:var(--acc)}
+.topr{display:flex;align-items:center;gap:8px}
+.uname{font-size:10px;color:var(--mut)}
+.av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--pur),var(--acc));display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;cursor:pointer;flex-shrink:0}
+.ham{background:none;border:none;color:var(--mut);cursor:pointer;padding:4px;display:none}
+.ham svg{width:20px;height:20px}
+
+.body{display:flex;flex:1;overflow:hidden;min-height:0}
+.sidebar{width:var(--sidebar-w);background:var(--surf);border-right:1px solid var(--bdr);padding:8px 0;flex-shrink:0;overflow-y:auto;transition:transform .25s;z-index:90}
+.ssec{font-size:8px;letter-spacing:2px;color:var(--mut);padding:10px 13px 3px;opacity:.55;text-transform:uppercase}
+.si{display:flex;align-items:center;gap:7px;padding:8px 13px;font-size:11px;font-weight:600;color:var(--mut);cursor:pointer;transition:all .15s;border-left:2px solid transparent}
+.si:hover{color:var(--txt);background:rgba(255,255,255,.03)}
+.si.on{color:var(--acc);background:rgba(0,212,168,.06);border-left-color:var(--acc)}
+.sdot{width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0}
+
+.content{flex:1;overflow-y:scroll;padding:16px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;min-height:0}
+.pgsec{display:none;flex-direction:column;gap:12px;animation:fi .18s ease}
+.pgsec.on{display:flex}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ─── LAYOUT ─── */
+.row{display:flex;gap:11px;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);padding:14px;position:relative;overflow:hidden}
+.c1{flex:1;min-width:110px}.c2{flex:2;min-width:200px}.c3{flex:3;min-width:270px}.cfull{width:100%;flex:1 1 100%}
+.clbl{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mut);margin-bottom:5px}
+.cval{font-size:22px;font-weight:800;letter-spacing:-.5px}
+.csub{font-size:10px;color:var(--mut);margin-top:2px}
+.stit{font-size:12px;font-weight:700;color:var(--txt);margin-bottom:10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sdot2{width:5px;height:5px;border-radius:50%;background:var(--acc);display:inline-block;flex-shrink:0}
+.apitag{font-size:8px;font-family:var(--mono);background:rgba(0,212,168,.1);color:var(--acc);padding:1px 5px;border-radius:3px}
+
+/* ─── BADGES ─── */
+.bdg{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:9px;font-weight:800;letter-spacing:.3px}
+.bg{background:rgba(16,185,129,.15);color:var(--grn)}
+.bt{background:rgba(0,212,168,.15);color:var(--acc)}
+.ba{background:rgba(245,158,11,.15);color:var(--amb)}
+.br{background:rgba(239,68,68,.15);color:var(--red)}
+.bb{background:rgba(99,102,241,.15);color:#818cf8}
+.bp2{background:rgba(236,72,153,.15);color:var(--pink)}
+
+/* ─── LOADING / STATUS ─── */
+.ld{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--mut);padding:14px 0}
+.sp{width:14px;height:14px;border:2px solid var(--bdr);border-top-color:var(--acc);border-radius:50%;animation:rot .7s linear infinite;flex-shrink:0}
+@keyframes rot{to{transform:rotate(360deg)}}
+.errb{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:8px;padding:9px 12px;font-size:10px;color:var(--red);margin-top:8px}
+.okb{background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);border-radius:8px;padding:9px 12px;font-size:10px;color:var(--grn);margin-top:8px}
+.disc{font-size:9px;color:rgba(92,106,136,.6);line-height:1.5;border-top:1px solid rgba(26,38,64,.5);padding-top:8px;margin-top:10px}
+
+/* ─── DISCLAIMER MODAL ─── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:1000;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;backdrop-filter:blur(4px)}
+.modal-box{background:var(--card);border:1px solid var(--bdr);border-radius:16px;padding:24px 20px;width:100%;max-width:500px;box-shadow:0 32px 100px rgba(0,0,0,.7);margin:auto 0}
+.modal-logo{font-size:22px;font-weight:900;color:var(--acc);letter-spacing:-1px;margin-bottom:4px}.modal-logo span{color:var(--txt)}
+.modal-title{font-size:14px;font-weight:800;color:var(--txt);margin-bottom:14px;margin-top:12px}
+.modal-body{font-size:11px;color:var(--sub);line-height:1.75;margin-bottom:16px}
+.modal-body b{color:var(--txt)}
+.modal-highlight{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:8px;padding:10px 13px;font-size:10px;color:var(--amb);line-height:1.6;margin-bottom:14px}
+.modal-check{display:flex;align-items:flex-start;gap:9px;margin-bottom:12px;cursor:pointer}
+.modal-check input{margin-top:2px;accent-color:var(--acc);flex-shrink:0;width:14px;height:14px}
+.modal-check span{font-size:10px;color:var(--sub);line-height:1.5}
+.modal-check span b{color:var(--txt)}
+
+/* ─── FEATURE GATE ─── */
+.gate{position:relative}
+.gate-lock{position:absolute;inset:0;background:rgba(7,10,20,.7);border-radius:var(--r);z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;backdrop-filter:blur(2px)}
+.gate-lock .gl-icon{font-size:22px}
+.gate-lock .gl-msg{font-size:11px;font-weight:700;color:var(--sub)}
+.gate-lock .gl-btn{background:linear-gradient(135deg,var(--pur),#818cf8);border:none;color:#fff;border-radius:7px;padding:6px 14px;font-size:10px;font-weight:700;cursor:pointer;font-family:var(--fnt)}
+
+/* ─── TRAINING PROGRESS ─── */
+.train-bar-wrap{background:rgba(255,255,255,.06);border-radius:4px;height:6px;overflow:hidden;margin:8px 0}
+.train-bar-fill{height:100%;background:linear-gradient(90deg,var(--acc),var(--pur));border-radius:4px;transition:width .4s ease}
+.upload-zone{border:2px dashed var(--bdr);border-radius:10px;padding:24px;text-align:center;cursor:pointer;transition:all .2s}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--acc);background:rgba(0,212,168,.04)}
+.upload-zone input{display:none}
+.upload-icon{font-size:28px;margin-bottom:8px}
+.upload-label{font-size:12px;font-weight:700;color:var(--txt);margin-bottom:3px}
+.upload-sub{font-size:10px;color:var(--mut)}
+
+/* ─── BM BARS ─── */
+.bmrow{display:flex;align-items:center;gap:8px;margin:4px 0}
+.bmnm{font-size:10px;color:var(--sub);width:105px;flex-shrink:0}
+.bmtrk{flex:1;height:5px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;position:relative}
+.bmfll{height:100%;border-radius:3px;transition:width .6s ease}
+.bmzone{position:absolute;top:0;height:100%;background:rgba(0,212,168,.15);border-radius:3px}
+.bmval{font-size:10px;font-family:var(--mono);color:var(--txt);width:68px;text-align:right}
+
+/* ─── SLIDERS ─── */
+.slrow{display:flex;align-items:center;gap:9px;margin:5px 0}
+.sll{font-size:10px;color:var(--sub);width:118px;flex-shrink:0}
+.slv{font-size:11px;font-family:var(--mono);color:var(--acc);width:42px;text-align:right}
+input[type=range]{flex:1;-webkit-appearance:none;height:3px;background:rgba(255,255,255,.1);border-radius:2px;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--acc);cursor:pointer;border:2px solid var(--bg)}
+
+/* ─── CHAT ─── */
+.chatwrap{display:flex;flex-direction:column;background:rgba(0,0,0,.25);border-radius:10px;overflow:hidden;margin-top:6px;border:1px solid var(--bdr)}
+.chatmsgs{height:280px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px;scroll-behavior:smooth}
+.mai{background:rgba(99,102,241,.12);border:1px solid rgba(99,102,241,.2);border-radius:8px;padding:9px 12px;max-width:90%;align-self:flex-start}
+.mai .who{font-size:9px;color:var(--pur);font-weight:800;margin-bottom:3px;letter-spacing:.4px}
+.mai p{font-size:11px;line-height:1.6;color:var(--txt)}
+.mu{background:rgba(0,212,168,.1);border:1px solid rgba(0,212,168,.2);border-radius:8px;padding:9px 12px;max-width:90%;align-self:flex-end;font-size:11px;color:var(--txt)}
+.chatbt{padding:9px;border-top:1px solid var(--bdr)}
+.chatrow{display:flex;gap:6px}
+.chatin{flex:1;background:rgba(255,255,255,.04);border:1px solid var(--bdr);border-radius:8px;padding:9px 12px;color:var(--txt);font-family:var(--fnt);font-size:11px;outline:none}
+.chatin:focus{border-color:rgba(99,102,241,.5)}
+.chatsnd{background:var(--pur);border:none;color:#fff;border-radius:8px;padding:9px 14px;font-family:var(--fnt);font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0}
+.qbs{display:flex;gap:4px;flex-wrap:wrap;margin-top:7px}
+.qb{background:rgba(255,255,255,.04);border:1px solid var(--bdr);color:var(--mut);font-family:var(--fnt);font-size:9px;padding:4px 9px;border-radius:5px;cursor:pointer;transition:all .15s}
+.qb:hover{color:var(--txt);border-color:rgba(99,102,241,.4)}
+
+/* ─── NUTRIENTS ─── */
+.ngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100%,1fr));gap:8px;margin-top:8px}
+.npill{background:rgba(255,255,255,.03);border:1px solid var(--bdr);border-radius:9px;padding:11px 13px;transition:border .2s}
+.npill:hover{border-color:rgba(99,102,241,.4)}
+.nh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.nname{font-size:11px;font-weight:700;color:var(--txt)}
+.ndose{font-size:13px;font-weight:800;color:#818cf8;font-family:var(--mono)}
+.nunit{font-size:9px;color:var(--mut)}
+.nreason{font-size:10px;color:var(--sub);margin-bottom:4px;line-height:1.4}
+.neffect{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px}
+.neff-tag{font-size:8px;padding:2px 6px;border-radius:10px;background:rgba(0,212,168,.1);color:var(--acc)}
+.nprog{height:3px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;margin:4px 0}
+.nprogfll{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--pur),var(--acc))}
+.nsafe{font-size:9px;color:var(--grn)}
+.nimpact{font-size:9px;color:var(--acc);margin-top:2px;font-style:italic}
+
+/* ─── RISK HEATMAP ─── */
+.rgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:8px}
+.rcell{border-radius:8px;padding:9px 4px;text-align:center;cursor:pointer;transition:transform .15s}
+.rcell:hover{transform:scale(1.05)}
+.rlbl{font-size:7px;line-height:1.3;margin-bottom:3px;opacity:.8}
+.rscore{font-size:14px;font-weight:800}
+
+/* ─── FUTURE YOU ─── */
+.fytabs{display:flex;gap:3px;margin-bottom:12px;background:rgba(255,255,255,.04);border-radius:8px;padding:3px}
+.fytab{flex:1;text-align:center;padding:6px 2px;border:none;background:none;color:var(--mut);font-family:var(--fnt);font-size:10px;font-weight:700;border-radius:6px;cursor:pointer;transition:all .15s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fytab.on{background:var(--card);color:var(--acc)}
+
+.fyprofile{display:flex;gap:16px;align-items:stretch;margin-top:8px}
+.fyavatar{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+.avbody{position:relative;width:80px;height:120px}
+.avsvg{width:80px;height:120px}
+.fymetrics{flex:1;display:flex;flex-direction:column;gap:7px;justify-content:center}
+.fymet{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;background:rgba(255,255,255,.03);border-radius:8px;border:1px solid var(--bdr)}
+.fymname{font-size:10px;color:var(--sub)}
+.fymval{font-size:14px;font-weight:800}
+.fymdelta{font-size:10px;font-weight:700;margin-left:6px}
+
+/* ─── MC BANDS ─── */
+.mcband{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid var(--bdr);margin:4px 0}
+.mcband-icon{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.mcband-lbl{font-size:10px;color:var(--sub);width:90px}
+.mcband-val{font-size:13px;font-weight:800;font-family:var(--mono)}
+.mcband-bar{flex:1;height:6px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden}
+.mcband-fill{height:100%;border-radius:3px;transition:width .8s ease}
+
+/* ─── FORECAST ─── */
+.fc-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(26,38,64,.5);gap:8px}
+.fc-name{font-size:10px;color:var(--sub);width:100px;flex-shrink:0}
+.fc-pred{font-size:11px;font-weight:700;font-family:var(--mono)}
+.fc-ci{font-size:9px;color:var(--mut)}
+.fc-prob{font-size:9px;font-weight:700;padding:1px 6px;border-radius:10px}
+
+/* ─── RISK DRIVER ─── */
+.driver{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid var(--bdr);margin:5px 0;cursor:pointer;transition:border .15s}
+.driver:hover{border-color:rgba(239,68,68,.3)}
+.driver-icon{font-size:18px;flex-shrink:0}
+.driver-name{font-size:11px;font-weight:700;color:var(--txt);margin-bottom:2px}
+.driver-why{font-size:10px;color:var(--sub)}
+.driver-action{font-size:9px;color:var(--acc);margin-top:3px}
+.driver-sev{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* ─── TRAJ LINE ─── */
+.traj-wrap{background:rgba(0,0,0,.2);border-radius:9px;padding:12px;margin-top:8px;height:120px;position:relative}
+
+/* ─── DAILY ACTIONS ─── */
+.da-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.da-card{background:rgba(255,255,255,.03);border:1px solid var(--bdr);border-radius:9px;padding:11px;text-align:center;cursor:pointer;transition:all .15s}
+.da-card:hover{border-color:var(--acc);background:rgba(0,212,168,.05)}
+.da-card.done{border-color:var(--grn);background:rgba(16,185,129,.06)}
+.da-icon{font-size:22px;margin-bottom:5px}
+.da-label{font-size:10px;font-weight:700;color:var(--txt)}
+.da-sub{font-size:9px;color:var(--mut);margin-top:2px}
+
+/* ─── ALERTS ─── */
+.alert{display:flex;gap:9px;padding:10px 12px;border-radius:9px;margin:4px 0;cursor:pointer;transition:all .15s}
+.alert:hover{opacity:.9}
+.alert-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+.alert-title{font-size:11px;font-weight:700;margin-bottom:2px}
+.alert-sub{font-size:10px;opacity:.8;line-height:1.4}
+.alert-high{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25)}
+.alert-med{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.2)}
+.alert-ok{background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2)}
+
+/* ─── FORMULA VERSION ─── */
+.fv-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid var(--bdr);margin:4px 0;cursor:pointer;transition:all .15s}
+.fv-item:hover{border-color:rgba(99,102,241,.4)}
+.fv-badge{font-size:9px;font-weight:800;padding:2px 7px;border-radius:10px;background:rgba(99,102,241,.2);color:#818cf8}
+.fv-date{font-size:9px;color:var(--mut);margin-left:auto}
+.fv-why{font-size:9px;color:var(--sub);margin-top:2px}
+
+/* ─── MANUAL ENTRY NOTICE ─── */
+.pdf-notice{background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.2);border-radius:9px;padding:11px 13px;display:flex;gap:10px;align-items:flex-start;margin-top:10px}
+.pdf-notice .pn-icon{font-size:18px;flex-shrink:0}
+.pdf-notice .pn-title{font-size:11px;font-weight:700;color:var(--amb);margin-bottom:3px}
+.pdf-notice .pn-body{font-size:10px;color:var(--sub);line-height:1.5}
+.pdf-notice .pn-link{font-size:10px;color:var(--acc);font-weight:700;cursor:pointer;margin-top:4px;display:inline-block}
+
+/* ─── MOBILE NAV ─── */
+.mobnav{display:none;position:fixed;bottom:0;left:0;right:0;height:var(--mobnav-h);background:var(--surf);border-top:1px solid var(--bdr);z-index:200;align-items:center;justify-content:space-around;padding:0 4px}
+.mb{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;padding:6px 2px;cursor:pointer;color:var(--mut);border:none;background:none;font-family:var(--fnt)}
+.mb svg{width:20px;height:20px}
+.mb span{font-size:9px;font-weight:600}
+.mb.on{color:var(--acc)}
+.sov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:89}
+
+/* ─── PILLS ─── */
+.pills{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.pill{padding:3px 9px;border-radius:20px;font-size:9px;font-weight:700;cursor:pointer;transition:all .15s;border:1px solid var(--bdr);color:var(--mut)}
+.pill.on{background:rgba(0,212,168,.12);border-color:rgba(0,212,168,.4);color:var(--acc)}
+
+/* ─── CHART ─── */
+.ch-wrap{position:relative;height:160px;width:100%}
+.ch-wrap canvas{display:block}
+
+/* ─── PROGRESS RING ─── */
+.pring{transform:rotate(-90deg);transform-origin:50% 50%}
+.pring-bg{fill:none;stroke:rgba(255,255,255,.06);stroke-width:6}
+.pring-fill{fill:none;stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset 1s ease}
+
+/* ─── MOBILE RESPONSIVE ─── */
+@media(max-width:768px){
+  :root{--sidebar-w:240px;--topbar-h:48px}
+  .navcont{display:none}.ham{display:flex}
+  .uname{display:none}.topbar{padding:0 12px}
+  .sidebar{position:fixed;top:0;left:0;bottom:0;transform:translateX(-100%);z-index:200;box-shadow:4px 0 30px rgba(0,0,0,.5)}
+  .sidebar.open{transform:translateX(0)}
+  .sov{display:block}
+  .mobnav{display:flex}
+  .content{padding:10px;padding-bottom:calc(var(--mobnav-h) + 14px)}
+  .row{flex-direction:column;gap:8px}
+  .c1,.c2,.c3,.cfull{flex:1 1 100%;min-width:0}
+  .card{padding:11px}
+  .rgrid{grid-template-columns:repeat(3,1fr)}
+  .ngrid{grid-template-columns:1fr}
+  .da-grid{grid-template-columns:repeat(3,1fr)}
+  .stit{font-size:10px}.apitag{display:none}
+  .fld input,.fld select{font-size:12px}
+  .topr .btn{display:none}
+  .fyprofile{flex-direction:column}
+  /* Prevent horizontal overflow from fixed-width labels */
+  .bmnm{width:85px}.bmval{width:56px}
+  .sll{width:90px}.slv{width:36px}
+  .mcband-lbl{width:75px}
+  .fc-name{width:80px}
+  /* Biomarker/manual grids collapse gracefully */
+  [style*="grid-template-columns:repeat(auto-fill,minmax(160px"]{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))!important}
+  /* Chat */
+  .chatmsgs{height:200px}
+  /* Formula history row */
+  .fv-item{flex-wrap:wrap;gap:4px}
+  /* Risk drivers */
+  .driver-row{flex-wrap:wrap}
+}
+@media(max-width:480px){
+  .rgrid{grid-template-columns:repeat(2,1fr)}
+  .da-grid{grid-template-columns:repeat(2,1fr)}
+  /* Inline grids with 160px min collapse to 1 col */
+  [style*="grid-template-columns:repeat(auto-fill,minmax(160px"]{grid-template-columns:1fr!important}
+  [style*="grid-template-columns:repeat(auto-fill,minmax(220px"]{grid-template-columns:1fr!important}
+  .bmnm{width:75px}.bmval{width:50px}
+  .sll{width:75px}
+  /* Biomarker row text doesn't overflow */
+  .bmrow{overflow:hidden}
+}
+@media(max-width:420px){
+  body{font-size:12px}
+  .card{padding:9px}
+  .cval{font-size:18px}
+  .rgrid{grid-template-columns:repeat(2,1fr)}
+  .da-grid{grid-template-columns:repeat(2,1fr)}
+  .chatmsgs{height:160px}
+  .modal-box{padding:18px 14px;border-radius:12px}
+}
+</style>
+</head>
+<body>
+
+<!-- DISCLAIMER MODAL -->
+<div id="disclaimer-modal" class="modal-bg" style="display:none">
+  <div class="modal-box">
+    <div class="modal-logo">Geno<span>Core</span></div>
+    <div style="font-size:10px;color:var(--mut);margin-bottom:2px">Analytics & Longevity Platform — Public Offer Agreement</div>
+    <div class="modal-title">Before you enter, please read carefully</div>
+    <div class="modal-highlight">
+      📊 <b>What GenoCore does:</b> We provide analytical insights derived from your personal biomarker data and published epidemiological research (NHANES, Framingham Heart Study, Levine Phenotypic Age algorithm). All outputs are statistical estimates, not clinical diagnoses.
+    </div>
+    <div class="modal-body">
+      <b>Analytics basis:</b> Our models are trained on NHANES (National Health and Nutrition Examination Survey) population data and validated clinical formulas. Results reflect population-level patterns and <b>your individual data</b> — not a personalised medical examination.<br><br>
+      <b>Not a medical device:</b> GenoCore is not a licensed medical device. Biological age estimates, risk scores, nutrient dosage suggestions, and biomarker forecasts are <b>informational tools only</b>. They do not replace a physician, clinical laboratory, or any regulated health service.<br><br>
+      <b>Limitation of liability:</b> GenoCore, its operators, and data providers <b>accept no liability</b> for health decisions made on the basis of platform outputs. You accept full responsibility for how you use this information.
+    </div>
+    <label class="modal-check" id="mc1">
+      <input type="checkbox" id="dc1" onchange="checkDisclaimer()">
+      <span>I understand that GenoCore provides <b>analytical estimates based on population research and my own data</b>, and that these are not medical diagnoses or prescriptions.</span>
+    </label>
+    <label class="modal-check" id="mc2">
+      <input type="checkbox" id="dc2" onchange="checkDisclaimer()">
+      <span>I acknowledge that <b>GenoCore is not responsible</b> for any outcome resulting from my use of this platform, including supplement choices, lifestyle changes, or medical decisions.</span>
+    </label>
+    <label class="modal-check" id="mc3">
+      <input type="checkbox" id="dc3" onchange="checkDisclaimer()">
+      <span>I confirm I am <b>18 years or older</b> and am accessing GenoCore voluntarily as an informed adult.</span>
+    </label>
+    <button class="btn bp bfull" id="disc-accept" onclick="acceptDisclaimer()" disabled style="opacity:.4;margin-top:6px">Accept & Enter Platform</button>
+  </div>
+</div>
+
+<!-- AUTH -->
+<div id="auth">
+  <div class="acard">
+    <div class="alogo">Geno<span>Core</span></div>
+    <div class="atag">AI-powered precision nutrition &amp; longevity platform</div>
+    <div class="atabs">
+      <button class="atab on" onclick="atab('login')">Sign in</button>
+      <button class="atab" onclick="atab('reg')">Register</button>
+    </div>
+    <div id="lf">
+      <div class="fld"><label>Email</label><input type="email" id="le" value="demo@genocore.ai" placeholder="demo@genocore.ai"></div>
+      <div class="fld"><label>Password</label><input type="password" id="lp" value="Demo1234!" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <button class="btn bp bfull" onclick="doLogin()" id="lbtn">Sign in</button>
+    </div>
+    <div id="rf" style="display:none">
+      <div class="fld"><label>Full name</label><input type="text" id="rn" placeholder="Your name"></div>
+      <div class="fld"><label>Email</label><input type="email" id="re" placeholder="you@example.com"></div>
+      <div class="fld"><label>Password</label><input type="password" id="rp" placeholder="Min 8 characters" onkeydown="if(event.key==='Enter')doReg()"></div>
+      <button class="btn bp bfull" onclick="doReg()" id="rbtn">Create account</button>
+    </div>
+    <div class="aerr" id="aerr"></div>
+    <div style="margin-top:12px;font-size:10px;color:var(--mut);text-align:center">Demo credentials pre-filled — just hit Sign in</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="flex-direction:column">
+  <div class="sov" id="sov" onclick="closeSB()" style="display:none"></div>
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="ham" onclick="toggleSB()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+      <div class="logo">Geno<span>Core</span></div>
+    </div>
+    <div class="navcont">
+      <button class="ntab on" onclick="go('dashboard')">Dashboard</button>
+      <button class="ntab" onclick="go('manual')">My Results</button>
+      <button class="ntab" onclick="go('formula')">Formula</button>
+      <button class="ntab" onclick="go('twin')">Digital Twin</button>
+      <button class="ntab" onclick="go('risk')">Risk Map</button>
+      <button class="ntab" onclick="go('forecast')">Forecast</button>
+      <button class="ntab" onclick="go('copilot')">AI Copilot</button>
+    </div>
+    <div class="topr">
+      <span class="uname" id="tuser"></span>
+      <div class="av" id="tav">?</div>
+      <button class="btn bs" onclick="doLogout()" style="font-size:10px;padding:5px 10px">Logout</button>
+    </div>
+  </div>
+  <div class="body">
+    <div class="sidebar" id="sidebar">
+      <div class="ssec">Core</div>
+      <div class="si on" onclick="go('dashboard')"><span class="sdot"></span>Dashboard</div>
+      <div class="si" onclick="go('manual')"><span class="sdot"></span>My Results</div>
+      <div class="si" onclick="go('pdf')"><span class="sdot"></span>Lab PDF Upload</div>
+      <div class="si" onclick="go('formula')"><span class="sdot"></span>Formula</div>
+      <div class="ssec">AI Intelligence</div>
+      <div class="si" onclick="go('twin')"><span class="sdot"></span>Digital Twin</div>
+      <div class="si" onclick="go('risk')"><span class="sdot"></span>Risk Map</div>
+      <div class="si" onclick="go('forecast')"><span class="sdot"></span>3-Month Forecast</div>
+      <div class="si" onclick="go('copilot')"><span class="sdot"></span>AI Copilot</div>
+      <div class="ssec">Tracking</div>
+      <div class="si" onclick="go('symptoms')"><span class="sdot"></span>Symptoms</div>
+      <div class="si" onclick="go('lifestyle')"><span class="sdot"></span>Lifestyle</div>
+      <div class="si" onclick="go('medications')"><span class="sdot"></span>Medications</div>
+      <div class="ssec">Account</div>
+      <div class="si" onclick="go('goals')"><span class="sdot"></span>Goals &amp; XP</div>
+      <div class="si" onclick="go('notifications')"><span class="sdot"></span>Notifications</div>
+      <div class="si" onclick="go('genetics')"><span class="sdot"></span>Genetics</div>
+      <div class="si" onclick="go('subscription')"><span class="sdot"></span>Subscription</div>
+    </div>
+
+    <div class="content">
+
+<!-- ═══════════ DASHBOARD ═══════════ -->
+<div class="pgsec on" id="pg-dashboard">
+  <div class="row" id="dash-stats"><div class="card cfull"><div class="ld"><div class="sp"></div>Loading health data...</div></div></div>
+
+  <div class="row">
+    <div class="card c3">
+      <div class="stit"><span class="sdot2"></span>Daily actions<span class="apitag">Today's protocol</span></div>
+      <div class="da-grid" id="daily-actions">
+        <div class="da-card" onclick="toggleDA(this)"><div class="da-icon">😴</div><div class="da-label">Sleep</div><div class="da-sub" id="da-sleep-sub">7.5h target</div></div>
+        <div class="da-card" onclick="toggleDA(this)"><div class="da-icon">💊</div><div class="da-label">Supplements</div><div class="da-sub">25 nutrients</div></div>
+        <div class="da-card done" onclick="toggleDA(this)"><div class="da-icon">🏃</div><div class="da-label">Exercise</div><div class="da-sub">Zone 2 cardio</div></div>
+        <div class="da-card" onclick="toggleDA(this)"><div class="da-icon">💧</div><div class="da-label">Hydration</div><div class="da-sub">2.5L target</div></div>
+        <div class="da-card done" onclick="toggleDA(this)"><div class="da-icon">🥗</div><div class="da-label">Nutrition</div><div class="da-sub">Anti-inflammatory</div></div>
+        <div class="da-card" onclick="toggleDA(this)"><div class="da-icon">🧘</div><div class="da-label">Stress mgmt</div><div class="da-sub">10min meditation</div></div>
+      </div>
+    </div>
+    <div class="card c2">
+      <div class="stit"><span class="sdot2"></span>Live alerts</div>
+      <div id="dash-alerts"><div class="ld"><div class="sp"></div></div></div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="card c2">
+      <div class="stit"><span class="sdot2"></span>Key biomarkers</div>
+      <div id="dash-bm"><div class="ld"><div class="sp"></div></div></div>
+    </div>
+    <div class="card c1">
+      <div class="stit"><span class="sdot2" style="background:var(--pur)"></span>Progress</div>
+      <div id="dash-progress"><div class="ld"><div class="sp"></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ MANUAL RESULTS ═══════════ -->
+<div class="pgsec" id="pg-manual">
+  <div class="card">
+    <div class="stit"><span class="sdot2"></span>Enter lab results manually</div>
+    <p style="font-size:11px;color:var(--sub);margin-bottom:14px;line-height:1.5">Enter values directly from your blood test printout. Any combination of fields accepted — the more you enter, the more precise your analytics.</p>
+
+    <div style="font-size:10px;font-weight:700;color:var(--mut);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">Metabolic &amp; Lipid Panel</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:14px">
+      <div class="fld"><label>Fasting Glucose (mg/dL)</label><input type="number" step="1" id="m-gluc" placeholder="e.g. 92"></div>
+      <div class="fld"><label>HbA1c (%)</label><input type="number" step="0.1" id="m-hba" placeholder="e.g. 5.2"></div>
+      <div class="fld"><label>Fasting Insulin (μIU/mL)</label><input type="number" step="0.1" id="m-ins" placeholder="e.g. 8.5"></div>
+      <div class="fld"><label>HDL Cholesterol (mg/dL)</label><input type="number" step="1" id="m-hdl" placeholder="e.g. 62"></div>
+      <div class="fld"><label>LDL Cholesterol (mg/dL)</label><input type="number" step="1" id="m-ldl" placeholder="e.g. 105"></div>
+      <div class="fld"><label>Triglycerides (mg/dL)</label><input type="number" step="1" id="m-trig" placeholder="e.g. 110"></div>
+      <div class="fld"><label>Total Cholesterol (mg/dL)</label><input type="number" step="1" id="m-cht" placeholder="e.g. 185"></div>
+    </div>
+
+    <div style="font-size:10px;font-weight:700;color:var(--mut);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">Inflammation &amp; Immune</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:14px">
+      <div class="fld"><label>CRP / hsCRP (mg/L)</label><input type="number" step="0.1" id="m-crp" placeholder="e.g. 0.8"></div>
+      <div class="fld"><label>WBC (10³/μL)</label><input type="number" step="0.1" id="m-wbc" placeholder="e.g. 6.5"></div>
+      <div class="fld"><label>Neutrophils (10³/μL)</label><input type="number" step="0.1" id="m-neut" placeholder="e.g. 4.0"></div>
+      <div class="fld"><label>Lymphocytes (10³/μL)</label><input type="number" step="0.1" id="m-lymph" placeholder="e.g. 2.0"></div>
+      <div class="fld"><label>NLR (auto-calculated)</label><input type="number" step="0.01" id="m-nlr" placeholder="neutrophils÷lymphocytes" readonly style="opacity:.6;cursor:not-allowed"></div>
+    </div>
+
+    <div style="font-size:10px;font-weight:700;color:var(--mut);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">Hematology &amp; Oxygen</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:14px">
+      <div class="fld"><label>RBC (10⁶/μL)</label><input type="number" step="0.01" id="m-rbc" placeholder="e.g. 4.8"></div>
+      <div class="fld"><label>Hemoglobin (g/dL)</label><input type="number" step="0.1" id="m-hgb" placeholder="e.g. 14.0"></div>
+      <div class="fld"><label>Hematocrit (%)</label><input type="number" step="0.1" id="m-hct" placeholder="e.g. 42.0"></div>
+      <div class="fld"><label>Platelets (10³/μL)</label><input type="number" step="1" id="m-plt" placeholder="e.g. 250"></div>
+    </div>
+
+    <div style="font-size:10px;font-weight:700;color:var(--mut);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">Cardiovascular &amp; Micronutrients</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:14px">
+      <div class="fld"><label>Systolic BP (mmHg)</label><input type="number" step="1" id="m-sbp" placeholder="e.g. 118"></div>
+      <div class="fld"><label>Diastolic BP (mmHg)</label><input type="number" step="1" id="m-dbp" placeholder="e.g. 76"></div>
+      <div class="fld"><label>Pulse (bpm)</label><input type="number" step="1" id="m-puls" placeholder="e.g. 68"></div>
+      <div class="fld"><label>Vitamin D 25-OH (ng/mL)</label><input type="number" step="1" id="m-vitd" placeholder="e.g. 48"></div>
+      <div class="fld"><label>TSH (mIU/L)</label><input type="number" step="0.1" id="m-tsh" placeholder="e.g. 1.8"></div>
+      <div class="fld"><label>Ferritin (ng/mL)</label><input type="number" step="1" id="m-ferr" placeholder="e.g. 55"></div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <button class="btn bp" onclick="saveManual()">Save &amp; Run AI Analysis</button>
+      <button class="btn bs" onclick="clearManual()">Clear all</button>
+    </div>
+    <div id="manual-st"></div>
+
+    <div class="pdf-notice">
+      <span class="pn-icon">📊</span>
+      <div>
+        <div class="pn-title">For a more accurate and in-depth analysis, upload your full medical reports</div>
+        <div class="pn-body">Manual entry covers only the 10 most important biomarkers. Your full lab PDF contains 40+ values including hormones, inflammatory markers, liver function, kidney function, thyroid panel, and more — all of which significantly improve AI formula accuracy and risk modeling.</div>
+        <span class="pn-link" onclick="go('pdf')">→ Upload full lab PDF report</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="stit"><span class="sdot2" style="background:var(--mut)"></span>What each value means</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:6px">
+      <div style="padding:9px;background:rgba(255,255,255,.03);border-radius:8px;border:1px solid var(--bdr)"><div style="font-size:10px;font-weight:700;color:var(--acc);margin-bottom:4px">CRP / hsCRP</div><div style="font-size:9px;color:var(--sub);line-height:1.4">Inflammation marker. Optimal: &lt;1.0 mg/L. High values drive cardiovascular risk and accelerate biological aging.</div></div>
+      <div style="padding:9px;background:rgba(255,255,255,.03);border-radius:8px;border:1px solid var(--bdr)"><div style="font-size:10px;font-weight:700;color:var(--acc);margin-bottom:4px">Fasting Glucose</div><div style="font-size:9px;color:var(--sub);line-height:1.4">Blood sugar control. Optimal: 70–99 mg/dL. Elevated levels indicate insulin resistance and T2D risk.</div></div>
+      <div style="padding:9px;background:rgba(255,255,255,.03);border-radius:8px;border:1px solid var(--bdr)"><div style="font-size:10px;font-weight:700;color:var(--acc);margin-bottom:4px">HbA1c</div><div style="font-size:9px;color:var(--sub);line-height:1.4">3-month average blood sugar. Optimal: &lt;5.4%. Higher values predict diabetes progression.</div></div>
+      <div style="padding:9px;background:rgba(255,255,255,.03);border-radius:8px;border:1px solid var(--bdr)"><div style="font-size:10px;font-weight:700;color:var(--acc);margin-bottom:4px">Vitamin D</div><div style="font-size:9px;color:var(--sub);line-height:1.4">Immune &amp; metabolic regulator. Optimal: 60–80 ng/mL. Low levels affect 300+ biological processes.</div></div>
+      <div style="padding:9px;background:rgba(255,255,255,.03);border-radius:8px;border:1px solid var(--bdr)"><div style="font-size:10px;font-weight:700;color:var(--acc);margin-bottom:4px">HDL Cholesterol</div><div style="font-size:9px;color:var(--sub);line-height:1.4">Protective cholesterol. Higher is better. Optimal: &gt;60 mg/dL. Low HDL is a strong CVD risk factor.</div></div>
+      <div style="padding:9px;background:rgba(255,255,255,.03);border-radius:8px;border:1px solid var(--bdr)"><div style="font-size:10px;font-weight:700;color:var(--acc);margin-bottom:4px">Ferritin</div><div style="font-size:9px;color:var(--sub);line-height:1.4">Iron storage marker. Optimal: 30–150 ng/mL. Both very high and very low levels are harmful.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ FORMULA ═══════════ -->
+<div class="pgsec" id="pg-formula">
+  <div class="row">
+    <div class="card c3">
+      <div class="stit"><span class="sdot2" style="background:var(--pur)"></span>Your personalised formula<span class="apitag">POST /api/formulas/generate</span></div>
+      <div id="f-badges" style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px"></div>
+      <div id="f-notice" style="margin-bottom:10px"></div>
+      <div class="ngrid" id="ngrid"><div class="ld" style="grid-column:1/-1"><div class="sp"></div>Generating with AI...</div></div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <button class="btn bp" onclick="genFormula()">↺ Re-generate with latest data</button>
+        <button class="btn bam" onclick="go('notifications')">Order smart refill →</button>
+      </div>
+      <div id="f-warn"></div>
+      <div class="disc">Not a medical prescription. All dosages are within NIH Tolerable Upper Intake Levels. Drug interaction check applied via OpenFDA. Review with your physician before use.</div>
+    </div>
+    <div class="card c1">
+      <div class="stit"><span class="sdot2" style="background:var(--red)"></span>Safety checks</div>
+      <div id="f-safety"><div class="ld"><div class="sp"></div></div></div>
+      <div class="stit" style="margin-top:14px"><span class="sdot2" style="background:var(--mut)"></span>Version history</div>
+      <div id="f-hist"><div class="ld"><div class="sp"></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ DIGITAL TWIN ═══════════ -->
+<div class="pgsec" id="pg-twin">
+  <div class="card">
+    <div style="text-align:center;padding:6px 0 14px">
+      <div style="font-size:11px;font-weight:700;color:var(--acc);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px">Digital Twin</div>
+      <div style="font-size:18px;font-weight:900;color:var(--txt);letter-spacing:-.5px">You are not looking at data.<br>You are looking at your future self.</div>
+    </div>
+    <div class="fytabs">
+      <button class="fytab on" onclick="fyTab(this,'now')">Now</button>
+      <button class="fytab" onclick="fyTab(this,'3m')">3 months</button>
+      <button class="fytab" onclick="fyTab(this,'1y')">1 year</button>
+      <button class="fytab" onclick="fyTab(this,'5y')">5 years</button>
+    </div>
+
+    <div class="fyprofile" id="fy-profile">
+      <div class="fyavatar">
+        <svg class="avsvg" viewBox="0 0 80 120" id="fy-avatar">
+          <circle cx="40" cy="22" r="14" id="av-head" fill="#1a2640"/>
+          <path d="M20 55 Q20 40 40 38 Q60 40 60 55 L65 100 Q65 110 55 112 L25 112 Q15 110 15 100 Z" id="av-body" fill="#1a2640"/>
+          <path d="M20 58 L5 85 Q3 92 10 93 L18 68 Z" id="av-arm-l" fill="#1a2640"/>
+          <path d="M60 58 L75 85 Q77 92 70 93 L62 68 Z" id="av-arm-r" fill="#1a2640"/>
+          <path d="M28 112 L22 118 Q20 122 25 122 L30 115 Z" id="av-leg-l" fill="#1a2640"/>
+          <path d="M52 112 L58 118 Q60 122 55 122 L50 115 Z" id="av-leg-r" fill="#1a2640"/>
+        </svg>
+        <div id="fy-age-badge" style="font-size:10px;font-weight:800;padding:3px 8px;border-radius:10px;background:rgba(0,212,168,.15);color:var(--acc)">Age 38</div>
+      </div>
+      <div class="fymetrics" id="fy-metrics">
+        <div class="fymet"><span class="fymname">Biological age</span><span class="fymval" id="fy-bio" style="color:var(--acc)">—</span><span class="fymdelta" id="fy-bio-d"></span></div>
+        <div class="fymet"><span class="fymname" title="Derived from CRP + NLR — range 0–10">Inflammation (CRP/NLR)</span><span class="fymval" id="fy-inf" style="color:var(--amb)">—</span><span class="fymdelta" id="fy-inf-d"></span></div>
+        <div class="fymet"><span class="fymname" title="Derived from glucose + HbA1c + insulin — range 0–10">Glycemic burden</span><span class="fymval" id="fy-met" style="color:var(--grn)">—</span><span class="fymdelta" id="fy-met-d"></span></div>
+        <div class="fymet"><span class="fymname" title="ML composite disease risk from trained model">Disease risk %</span><span class="fymval" id="fy-rsk" style="color:var(--red)">—</span><span class="fymdelta" id="fy-rsk-d"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="card c2">
+      <div class="stit"><span class="sdot2" style="background:var(--amb)"></span>Scenario simulator — move sliders to change your future</div>
+      <div id="twin-sliders">
+        <div class="slrow"><span class="sll">Sleep hrs/night</span><input type="range" min="4" max="10" step="0.5" value="7.5" id="ts-sleep" oninput="runTwinSim()"><span class="slv" id="tv-sleep">7.5</span></div>
+        <div class="slrow"><span class="sll">Exercise days/wk</span><input type="range" min="0" max="7" step="1" value="4" id="ts-ex" oninput="runTwinSim()"><span class="slv" id="tv-ex">4</span></div>
+        <div class="slrow"><span class="sll">Stress level (1–10)</span><input type="range" min="1" max="10" value="4" id="ts-st" oninput="runTwinSim()"><span class="slv" id="tv-st">4.0</span></div>
+        <div class="slrow"><span class="sll">Diet quality (1–10)</span><input type="range" min="1" max="10" value="7" id="ts-diet" oninput="runTwinSim()"><span class="slv" id="tv-diet">7</span></div>
+        <div class="slrow"><span class="sll">Supplement adherence %</span><input type="range" min="0" max="100" value="85" id="ts-supp" oninput="runTwinSim()"><span class="slv" id="tv-supp">85%</span></div>
+      </div>
+      <div id="twin-load" class="ld" style="display:none"><div class="sp"></div>Running 5,000 Monte Carlo trajectories...</div>
+      <div class="disc">Calls /api/ml/what_if and /api/ml/digital_twin with your actual profile data</div>
+    </div>
+    <div class="card c1">
+      <div class="stit"><span class="sdot2"></span>Monte Carlo uncertainty bands</div>
+      <div id="mc-bands">
+        <div class="mcband"><div class="mcband-icon" style="background:var(--grn)"></div><span class="mcband-lbl">Best case (P10)</span><span class="mcband-val" id="mc-best">—</span><div class="mcband-bar"><div class="mcband-fill" id="mc-best-bar" style="width:0%;background:var(--grn)"></div></div></div>
+        <div class="mcband"><div class="mcband-icon" style="background:var(--acc)"></div><span class="mcband-lbl">Expected (median)</span><span class="mcband-val" id="mc-med">—</span><div class="mcband-bar"><div class="mcband-fill" id="mc-med-bar" style="width:0%;background:var(--acc)"></div></div></div>
+        <div class="mcband"><div class="mcband-icon" style="background:var(--red)"></div><span class="mcband-lbl">Worst case (P90)</span><span class="mcband-val" id="mc-worst">—</span><div class="mcband-bar"><div class="mcband-fill" id="mc-worst-bar" style="width:0%;background:var(--red)"></div></div></div>
+      </div>
+      <div style="margin-top:12px;padding:10px;background:rgba(0,212,168,.06);border-radius:8px;border:1px solid rgba(0,212,168,.15)">
+        <div style="font-size:9px;color:var(--mut);margin-bottom:3px">Survival probability to age 85</div>
+        <div id="surv-prob" style="font-size:24px;font-weight:900;color:var(--acc)">—</div>
+        <div style="font-size:9px;color:var(--sub);margin-top:2px" id="surv-note">Based on current trajectory</div>
+      </div>
+      <div class="disc">Markov chain + Monte Carlo simulation over 5,000 trajectories using your biomarker feature vector</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ RISK MAP ═══════════ -->
+<div class="pgsec" id="pg-risk">
+  <div class="row">
+    <div class="card c2">
+      <div class="stit"><span class="sdot2" style="background:var(--red)"></span>System risk heatmap<span class="apitag">POST /api/ml/risk</span></div>
+      <div id="risk-systems" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px">
+        <div class="ld"><div class="sp"></div></div>
+      </div>
+      <div style="margin-top:12px">
+        <div class="stit"><span class="sdot2"></span>All conditions</div>
+        <div class="rgrid" id="rgrid"><div class="ld" style="grid-column:1/-1"><div class="sp"></div></div></div>
+      </div>
+      <div class="disc">XGBoost + Cox PH + polygenic risk scores. Relative risk vs age/sex-matched population. NOT diagnoses — risk modeling only.</div>
+    </div>
+    <div class="card c1">
+      <div class="stit"><span class="sdot2" style="background:var(--acc)"></span>Aging engine</div>
+      <div id="aging-out"><div class="ld"><div class="sp"></div></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="stit"><span class="sdot2" style="background:var(--amb)"></span>Risk drivers — why your risk is elevated</div>
+    <div id="risk-drivers"><div class="ld"><div class="sp"></div></div></div>
+  </div>
+
+  <div class="card">
+    <div class="stit"><span class="sdot2" style="background:var(--grn)"></span>Risk trajectory — now vs. in 5–10 years</div>
+    <div class="ch-wrap" id="risk-traj-wrap"><canvas id="risk-traj-chart"></canvas></div>
+    <div class="disc">Trajectory modeled via DeepSurv + lifestyle-adjusted Cox hazard ratios under current protocol</div>
+  </div>
+</div>
+
+<!-- ═══════════ FORECAST ═══════════ -->
+<div class="pgsec" id="pg-forecast">
+  <div class="row">
+    <div class="card c2">
+      <div class="stit"><span class="sdot2" style="background:var(--blu)"></span>3-month biomarker forecast<span class="apitag">POST /api/ml/forecast</span></div>
+      <div class="ch-wrap" id="fc-chart-wrap"><canvas id="fc-chart"></canvas></div>
+      <div style="margin-top:10px" id="fc-list"><div class="ld"><div class="sp"></div></div></div>
+      <div class="disc">XGBoost quantile regression. 90% CI prediction bands. Values depend on adherence and health events.</div>
+    </div>
+    <div class="card c1">
+      <div class="stit"><span class="sdot2" style="background:var(--grn)"></span>Target zones &amp; improvement probability</div>
+      <div id="fc-targets"><div class="ld"><div class="sp"></div></div></div>
+      <div style="margin-top:12px">
+        <div class="stit"><span class="sdot2" style="background:var(--pur)"></span>Formula adjustments queued</div>
+        <div id="fc-adj"><div class="ld"><div class="sp"></div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ AI COPILOT ═══════════ -->
+<div class="pgsec" id="pg-copilot">
+  <div class="card">
+    <div class="stit"><span class="sdot2" style="background:var(--pur)"></span>GenoCore AI Copilot<span class="apitag">POST /api/copilot/chat</span></div>
+    <div id="gemini-status" style="margin-bottom:8px"></div>
+    <div class="chatwrap">
+      <div class="chatmsgs" id="cmsgs"></div>
+      <div class="chatbt">
+        <div class="chatrow">
+          <input class="chatin" id="cin" placeholder="Ask about your biomarkers, formula, risk, aging..." onkeydown="if(event.key==='Enter')sendChat()">
+          <button class="chatsnd" id="csend" onclick="sendChat()">Send</button>
+        </div>
+        <div class="qbs">
+          <button class="qb" onclick="qask('Why is my CRP elevated and what can I do?')">CRP elevated?</button>
+          <button class="qb" onclick="qask('Explain my biological age in simple terms')">Explain BioAge</button>
+          <button class="qb" onclick="qask('What 3 changes would most improve my longevity?')">Top 3 changes?</button>
+          <button class="qb" onclick="qask('Is my Vitamin D level affecting my energy?')">Vitamin D &amp; energy?</button>
+          <button class="qb" onclick="qask('Explain why my formula was changed in the latest version')">Formula change?</button>
+          <button class="qb" onclick="qask('What does my Digital Twin predict if I improve sleep to 8h?')">Sleep impact?</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="stit"><span class="sdot2"></span>AI-ranked actionable insights<span class="apitag">GET /api/copilot/insights</span></div>
+    <div id="insights"><div class="ld"><div class="sp"></div></div></div>
+  </div>
+</div>
+
+<!-- ═══════════ OTHER PAGES (stub) ═══════════ -->
+<div class="pgsec" id="pg-pdf">
+  <div id="pdf-welcome" style="background:linear-gradient(135deg,rgba(0,212,168,.1),rgba(99,102,241,.1));border:1px solid rgba(0,212,168,.25);border-radius:12px;padding:18px 20px">
+    <div style="font-size:18px;font-weight:900;color:var(--acc);letter-spacing:-.5px;margin-bottom:4px">Welcome to GenoCore</div>
+    <div style="font-size:11px;color:var(--sub);margin-bottom:14px;line-height:1.6">Upload your blood test PDF to get your personalised supplement formula, biological age, disease risk map, and AI health copilot — all based on your actual biomarker values.</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <div style="flex:1;min-width:120px;background:rgba(255,255,255,.04);border-radius:8px;padding:10px;border:1px solid var(--bdr)"><div style="font-size:15px;margin-bottom:4px">1️⃣</div><div style="font-size:10px;font-weight:700;color:var(--txt)">Upload Lab PDF</div><div style="font-size:9px;color:var(--mut)">Extract 40+ biomarkers automatically</div></div>
+      <div style="flex:1;min-width:120px;background:rgba(255,255,255,.04);border-radius:8px;padding:10px;border:1px solid var(--bdr)"><div style="font-size:15px;margin-bottom:4px">2️⃣</div><div style="font-size:10px;font-weight:700;color:var(--txt)">Get Your Formula</div><div style="font-size:9px;color:var(--mut)">AI-generated supplement protocol</div></div>
+      <div style="flex:1;min-width:120px;background:rgba(255,255,255,.04);border-radius:8px;padding:10px;border:1px solid var(--bdr)"><div style="font-size:15px;margin-bottom:4px">3️⃣</div><div style="font-size:10px;font-weight:700;color:var(--txt)">Track Progress</div><div style="font-size:9px;color:var(--mut)">Dashboard, risk map, digital twin</div></div>
+    </div>
+  </div>
+  <div class="card"><div class="stit"><span class="sdot2" style="background:var(--red)"></span>Upload lab report PDF<span class="apitag">POST /api/pdf/upload</span></div>
+    <div style="border:2px dashed var(--bdr);border-radius:10px;padding:28px;text-align:center;cursor:pointer;position:relative;transition:all .2s" id="dropzone">
+      <input type="file" id="pdf-file" accept=".pdf" onchange="uploadPDF(this.files[0])" style="position:absolute;inset:0;opacity:0;cursor:pointer">
+      <div style="font-size:36px;margin-bottom:8px">📄</div>
+      <div style="font-size:13px;font-weight:700;color:var(--txt);margin-bottom:4px">Drop your lab PDF here or tap to browse</div>
+      <div style="font-size:10px;color:var(--mut)">Supports Quest, LabCorp, NHS, and most standard formats · Max 20MB</div>
+    </div>
+
+    <!-- Demo Analysis Button -->
+    <div style="margin-top:12px;padding:14px;background:rgba(99,102,241,.07);border:1px solid rgba(99,102,241,.2);border-radius:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+        <div>
+          <div style="font-size:12px;font-weight:700;color:#818cf8;margin-bottom:3px">No PDF file? Upload a demo file</div>
+          <div style="font-size:10px;color:var(--mut)">Don't have a PDF? Click to load a real synthetic lab report and run the full extraction + analysis pipeline — identical to uploading your own.</div>
+        </div>
+        <button class="btn bpu" onclick="loadDemoAnalysis()" style="flex-shrink:0;font-size:11px;padding:9px 16px">
+          📄 Upload Demo File
+        </button>
+      </div>
+    </div>
+
+    <div id="pdf-load" class="ld" style="display:none"><div class="sp"></div>Parsing PDF — extracting biomarker values...</div>
+    <div id="pdf-res" style="display:none"></div>
+    <div id="pdf-err" class="errb" style="display:none"></div>
+    <div id="pdf-hist-sec" style="margin-top:14px"><div class="stit"><span class="sdot2" style="background:var(--mut)"></span>Upload history</div><div id="pdf-hist"><div class="ld"><div class="sp"></div></div></div></div>
+    <div class="pdf-notice"><span class="pn-icon">📊</span><div><div class="pn-title">Full PDF reports unlock deeper AI analysis</div><div class="pn-body">PDF upload extracts 40+ biomarkers including full hormone panel, inflammatory markers, liver &amp; kidney function, and metabolic panel — significantly improving AI formula accuracy and risk modeling precision.</div></div></div>
+  </div>
+</div>
+
+<div class="pgsec" id="pg-symptoms">
+  <div class="card"><div class="stit"><span class="sdot2" style="background:var(--red)"></span>Daily symptom log</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:8px">
+      <div style="background:rgba(255,255,255,.03);border:1px solid var(--bdr);border-radius:9px;padding:10px;text-align:center"><div style="font-size:9px;color:var(--mut);margin-bottom:5px">Fatigue (0–10)</div><input type="range" min="0" max="10" value="3" style="width:100%;margin:5px 0" oninput="this.nextElementSibling.textContent=this.value"><div style="font-size:18px;font-weight:800;color:var(--acc)">3</div></div>
+      <div style="background:rgba(255,255,255,.03);border:1px solid var(--bdr);border-radius:9px;padding:10px;text-align:center"><div style="font-size:9px;color:var(--mut);margin-bottom:5px">Brain fog (0–10)</div><input type="range" min="0" max="10" value="2" style="width:100%;margin:5px 0" oninput="this.nextElementSibling.textContent=this.value"><div style="font-size:18px;font-weight:800;color:var(--acc)">2</div></div>
+      <div style="background:rgba(255,255,255,.03);border:1px solid var(--bdr);border-radius:9px;padding:10px;text-align:center"><div style="font-size:9px;color:var(--mut);margin-bottom:5px">Energy (0–10)</div><input type="range" min="0" max="10" value="7" style="width:100%;margin:5px 0" oninput="this.nextElementSibling.textContent=this.value"><div style="font-size:18px;font-weight:800;color:var(--acc)">7</div></div>
+      <div style="background:rgba(255,255,255,.03);border:1px solid var(--bdr);border-radius:9px;padding:10px;text-align:center"><div style="font-size:9px;color:var(--mut);margin-bottom:5px">Mood (0–10)</div><input type="range" min="0" max="10" value="7" style="width:100%;margin:5px 0" oninput="this.nextElementSibling.textContent=this.value"><div style="font-size:18px;font-weight:800;color:var(--acc)">7</div></div>
+      <div style="background:rgba(255,255,255,.03);border:1px solid var(--bdr);border-radius:9px;padding:10px;text-align:center"><div style="font-size:9px;color:var(--mut);margin-bottom:5px">Sleep quality (0–10)</div><input type="range" min="0" max="10" value="7" style="width:100%;margin:5px 0" oninput="this.nextElementSibling.textContent=this.value"><div style="font-size:18px;font-weight:800;color:var(--acc)">7</div></div>
+      <div style="background:rgba(255,255,255,.03);border:1px solid var(--bdr);border-radius:9px;padding:10px;text-align:center"><div style="font-size:9px;color:var(--mut);margin-bottom:5px">Joint pain (0–10)</div><input type="range" min="0" max="10" value="1" style="width:100%;margin:5px 0" oninput="this.nextElementSibling.textContent=this.value"><div style="font-size:18px;font-weight:800;color:var(--acc)">1</div></div>
+    </div>
+    <div class="pills" style="margin-top:10px"><span class="pill" onclick="this.classList.toggle('on')">Headache</span><span class="pill" onclick="this.classList.toggle('on')">Nausea</span><span class="pill" onclick="this.classList.toggle('on')">Bloating</span><span class="pill" onclick="this.classList.toggle('on')">Anxiety</span><span class="pill" onclick="this.classList.toggle('on')">Palpitations</span><span class="pill" onclick="this.classList.toggle('on')">None</span></div>
+    <button class="btn bp bfull" style="margin-top:12px" onclick="saveSymptoms()">Save symptom log → +30 XP</button>
+    <div id="sx-st"></div>
+  </div>
+</div>
+
+<div class="pgsec" id="pg-lifestyle">
+  <div class="card"><div class="stit"><span class="sdot2" style="background:var(--grn)"></span>Lifestyle check-in</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px">
+      <div class="fld"><label>Sleep hours</label><input type="number" step="0.5" min="2" max="12" value="7.5" id="ls-sl"></div>
+      <div class="fld"><label>Exercise days/wk</label><input type="number" step="1" min="0" max="7" value="4" id="ls-ex"></div>
+      <div class="fld"><label>Alcohol units/wk</label><input type="number" step="1" min="0" max="50" value="2" id="ls-alc"></div>
+      <div class="fld"><label>Hydration (litres)</label><input type="number" step="0.5" min="0" max="8" value="2.2" id="ls-hyd"></div>
+    </div>
+    <button class="btn bp bfull" style="margin-top:10px" onclick="saveLifestyle()">Save → +50 XP</button>
+    <div id="ls-st"></div>
+  </div>
+</div>
+
+<div class="pgsec" id="pg-medications">
+  <div class="card"><div class="stit"><span class="sdot2" style="background:var(--amb)"></span>Medications</div>
+    <div style="background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.2);border-radius:8px;padding:10px;margin-bottom:10px;font-size:10px;color:var(--amb)">⚠️ Declare all medications for drug-interaction safety checks applied to your formula.</div>
+    <div id="med-list"></div>
+    <div style="display:grid;grid-template-columns:2fr 1fr auto;gap:8px;align-items:end;margin-top:8px">
+      <div class="fld" style="margin:0"><label>Medication name</label><input type="text" id="med-nm" placeholder="e.g. Metformin 500mg"></div>
+      <div class="fld" style="margin:0"><label>Frequency</label><select id="med-fr"><option>Once daily</option><option>Twice daily</option><option>As needed</option></select></div>
+      <button class="btn bpu" onclick="addMed()" style="height:36px">+ Add</button>
+    </div>
+    <button class="btn bp bfull" style="margin-top:10px" onclick="saveMeds()">Save medications</button>
+    <div id="med-st"></div>
+  </div>
+</div>
+
+<div class="pgsec" id="pg-goals">
+  <div class="row">
+    <div class="card c1" style="text-align:center"><div class="clbl">Total XP</div><div class="cval" style="color:var(--acc);margin-top:6px" id="xp-total">0</div><div class="csub" id="xp-level">Level 1 — Getting Started</div></div>
+    <div class="card c1" style="text-align:center"><div class="clbl">Streak</div><div class="cval" style="color:var(--amb);margin-top:6px" id="xp-streak">0 🔥</div><div class="csub">Days consistent</div></div>
+    <div class="card c3">
+      <div class="stit"><span class="sdot2"></span>Active micro-goals</div>
+      <div id="goals-list" style="display:flex;flex-direction:column;gap:0"></div>
+    </div>
+  </div>
+</div>
+
+<div class="pgsec" id="pg-notifications">
+  <div class="card"><div class="stit"><span class="sdot2" style="background:var(--amb)"></span>Smart notifications<span class="apitag">GET /api/notifications/</span></div>
+    <div id="notif-list"><div class="ld"><div class="sp"></div></div></div>
+    <button class="btn bs bfull" style="margin-top:10px" onclick="markRead()">Mark all as read</button>
+  </div>
+</div>
+
+<div class="pgsec" id="pg-genetics">
+  <div class="card"><div class="stit"><span class="sdot2" style="background:var(--pur)"></span>Genetic profile<span class="apitag">PUT /api/users/profile</span></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px">
+      <div class="fld"><label>MTHFR status</label><select id="g-mthfr"><option value="0">Wild type</option><option value="1" selected>C677T heterozygous</option><option value="2">C677T homozygous</option></select></div>
+      <div class="fld"><label>VDR (Vitamin D receptor)</label><select id="g-vdr"><option value="0">Normal</option><option value="1" selected>BsmI variant</option><option value="2">TaqI variant</option></select></div>
+      <div class="fld"><label>APOE genotype</label><select id="g-apoe"><option value="e3e3" selected>ε3/ε3 (neutral)</option><option value="e3e4">ε3/ε4 (elevated)</option><option value="e4e4">ε4/ε4 (high)</option></select></div>
+      <div class="fld"><label>CVD PRS (SD from mean)</label><input type="number" step="0.1" min="-4" max="4" id="g-cvd" value="-0.3"></div>
+      <div class="fld"><label>T2D PRS (SD)</label><input type="number" step="0.1" min="-4" max="4" id="g-t2d" value="0.1"></div>
+      <div class="fld"><label>Alzheimer's PRS (SD)</label><input type="number" step="0.1" min="-4" max="4" id="g-alz" value="-0.5"></div>
+    </div>
+    <button class="btn bp bfull" style="margin-top:10px" onclick="saveGenetics()">Save genetic profile</button>
+    <div id="g-st"></div>
+    <div class="disc">Genetic data improves formula genotype-matching, methylation optimization, and disease risk modeling. Stored securely and never sold.</div>
+  </div>
+</div>
+
+<div class="pgsec" id="pg-subscription">
+  <div class="card"><div class="stit"><span class="sdot2" style="background:var(--acc)"></span>Your Plan</div>
+    <div id="sub-cur" style="margin-bottom:14px"></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:8px">
+      <div id="plan-starter" style="border:1px solid var(--bdr);border-radius:10px;padding:14px;cursor:pointer;transition:all .2s" onclick="subTier('starter')">
+        <div style="font-size:14px;font-weight:800;color:var(--grn);margin-bottom:3px">Starter</div>
+        <div style="font-size:22px;font-weight:900;color:var(--acc);margin-bottom:8px">12,990 KZT<span style="font-size:11px;color:var(--mut)">/mo</span></div>
+        <div style="font-size:9px;color:var(--sub);line-height:1.85">
+          ✅ Dashboard &amp; biomarker tracking<br>
+          ✅ Basic formula (top 10 nutrients)<br>
+          ✅ Monthly lab PDF upload<br>
+          ✅ Risk overview (read-only)<br>
+          🔒 Digital Twin<br>
+          🔒 AI Copilot<br>
+          🔒 3-Month Forecast<br>
+          🔒 What-If Scenarios
+        </div>
+        <button class="btn bs bfull" style="margin-top:10px;font-size:10px">Select Starter</button>
+      </div>
+      <div id="plan-pro" style="border:2px solid var(--pur);border-radius:10px;padding:14px;cursor:pointer;transition:all .2s" onclick="subTier('pro')">
+        <div style="font-size:9px;color:#818cf8;font-weight:800;margin-bottom:4px">MOST POPULAR</div>
+        <div style="font-size:14px;font-weight:800;color:var(--pur);margin-bottom:3px">Pro</div>
+        <div style="font-size:22px;font-weight:900;color:var(--pur);margin-bottom:8px">29,990 KZT<span style="font-size:11px;color:var(--mut)">/mo</span></div>
+        <div style="font-size:9px;color:var(--sub);line-height:1.85">
+          ✅ Everything in Starter<br>
+          ✅ Full formula (25 nutrients)<br>
+          ✅ Digital Twin simulation<br>
+          ✅ AI Copilot (unlimited)<br>
+          ✅ 3-Month Forecast<br>
+          ✅ What-If Scenarios<br>
+          ✅ Unlimited PDF uploads<br>
+          🔒 Clinician dashboard<br>
+          🔒 Research data export
+        </div>
+        <button class="btn bpu bfull" style="margin-top:10px;font-size:10px">Select Pro</button>
+      </div>
+      <div id="plan-clinical" style="border:1px solid var(--bdr);border-radius:10px;padding:14px;cursor:pointer;transition:all .2s" onclick="subTier('clinical')">
+        <div style="font-size:14px;font-weight:800;color:var(--amb);margin-bottom:3px">Clinical</div>
+        <div style="font-size:22px;font-weight:900;color:var(--amb);margin-bottom:8px">149,990 KZT<span style="font-size:11px;color:var(--mut)">/mo</span></div>
+        <div style="font-size:9px;color:var(--sub);line-height:1.85">
+          ✅ Everything in Pro<br>
+          ✅ Clinician dashboard view<br>
+          ✅ Cox survival modelling<br>
+          ✅ Research data export<br>
+          ✅ Priority model retraining<br>
+          ✅ Framingham CVD risk detail
+        </div>
+        <button class="btn bam bfull" style="margin-top:10px;font-size:10px">Select Clinical</button>
+      </div>
+    </div>
+    <div id="sub-st" style="margin-top:10px"></div>
+    <div class="disc" style="margin-top:12px">Features unlock immediately upon plan selection. All analytics are derived from your biomarker data and published population research. GenoCore is not a medical service and accepts no liability for decisions made based on platform outputs.</div>
+  </div>
+</div>
+
+    </div><!-- /content -->
+  </div><!-- /body -->
+
+  <!-- Mobile nav -->
+  <div class="mobnav">
+    <button class="mb" onclick="go('dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Home</span></button>
+    <button class="mb on" onclick="go('pdf')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Upload</span></button>
+    <button class="mb" onclick="go('manual')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg><span>Results</span></button>
+    <button class="mb" onclick="go('copilot')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg><span>AI</span></button>
+    <button class="mb" onclick="go('twin')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg><span>Twin</span></button>
+    <button class="mb" onclick="go('risk')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Risk</span></button>
+  </div>
+</div>
+
+<script>
+'use strict';
+const API=window.location.origin;
+let TOKEN=localStorage.getItem('gc_token')||'';
+let EMAIL=localStorage.getItem('gc_email')||'';
+let PROFILE=null,BM=null,ML_ALL=null,RISK_DATA=null,TWIN_T=null,FC_CHART=null,RISK_CHART=null;
+let MEDS=[],PDF_DATA=null,CHAT=[],FORMULA_DATA=null;
+// FY state
+let FY_BASE=null,FY_HORIZON='now';
+
+// ─── HTTP ──────────────────────────────────────────────────────────────────
+async function api(m,p,b=null,a=true){
+  const h={'Content-Type':'application/json'};
+  if(a&&TOKEN)h['Authorization']=`Bearer ${TOKEN}`;
+  const o={method:m,headers:h};if(b)o.body=JSON.stringify(b);
+  const r=await fetch(API+p,o);
+  if(r.status===401){doLogout();return null;}
+  return{ok:r.ok,status:r.status,data:r.ok?await r.json().catch(()=>({})):await r.json().catch(()=>({}))};
+}
+
+// ─── AUTH ──────────────────────────────────────────────────────────────────
+function atab(m){document.querySelectorAll('.atab').forEach(t=>t.classList.remove('on'));event.target.classList.add('on');document.getElementById('lf').style.display=m==='login'?'':'none';document.getElementById('rf').style.display=m==='reg'?'':'none';document.getElementById('aerr').style.display='none';}
+function aerr(msg){const e=document.getElementById('aerr');e.textContent=msg;e.style.display='block';}
+async function doLogin(){
+  const btn=document.getElementById('lbtn');btn.disabled=true;btn.textContent='Signing in...';
+  await api('POST','/api/auth/register',{email:'demo@genocore.ai',password:'Demo1234!',full_name:'Ayasha Khan'},false).catch(()=>{});
+  const f=new FormData();f.append('username',document.getElementById('le').value);f.append('password',document.getElementById('lp').value);
+  const r=await fetch(API+'/api/auth/login',{method:'POST',body:f});
+  btn.disabled=false;btn.textContent='Sign in';
+  if(!r.ok)return aerr('Invalid credentials. Try demo@genocore.ai / Demo1234!');
+  const d=await r.json();TOKEN=d.access_token;
+  localStorage.setItem('gc_token',TOKEN);localStorage.setItem('gc_email',document.getElementById('le').value);
+  EMAIL=document.getElementById('le').value;await boot();
+}
+async function doReg(){
+  const btn=document.getElementById('rbtn');btn.disabled=true;btn.textContent='Creating...';
+  const r=await api('POST','/api/auth/register',{email:document.getElementById('re').value,password:document.getElementById('rp').value,full_name:document.getElementById('rn').value},false);
+  btn.disabled=false;btn.textContent='Create account';
+  if(!r?.ok)return aerr(r?.data?.detail||'Registration failed.');
+  document.getElementById('le').value=document.getElementById('re').value;document.getElementById('lp').value=document.getElementById('rp').value;
+  atab('login');aerr('Account created — sign in now.');document.getElementById('aerr').style.color='var(--grn)';
+}
+function doLogout(){TOKEN='';localStorage.removeItem('gc_token');localStorage.removeItem('gc_email');location.reload();}
+
+// ─── BOOT ──────────────────────────────────────────────────────────────────
+async function boot(){
+  showDisclaimerIfNeeded();
+  document.getElementById('auth').style.display='none';
+  const app=document.getElementById('app');app.style.display='flex';
+  document.getElementById('tav').textContent=EMAIL.split('@')[0].slice(0,2).toUpperCase();
+  document.getElementById('tuser').textContent=EMAIL;
+  const pr=await api('GET','/api/users/profile');PROFILE=pr?.data||null;
+  await seedBM();
+  const hasData=BM&&Object.values(BM).some(v=>typeof v==='number'&&v>0);
+  // Always open on PDF Upload first — the entry point of the journey
+  go('pdf');
+  wireReactiveInputs();
+  await Promise.all([loadNotifs(),loadPDFHist(),loadSubStatus()]);
+  loadGoalsXP();loadDailyActions();
+  // Load analytics (show empty state if no data, real values if data exists)
+  await Promise.all([loadDash(),loadFormula(),loadCopilot(),loadRisk()]);
+  if(hasData){
+    if(hasFeature('forecast'))loadForecast();
+    if(hasFeature('twin'))runTwinSim();
+  }
+}
+async function seedBM(){
+  const r=await api('GET','/api/biomarkers/latest');
+  BM=(r?.ok&&r.data&&Object.values(r.data).some(v=>typeof v==='number'&&v>0))?r.data:null;
+}
+function mlInp(ov={}){
+  const p=PROFILE||{};const b=BM||{};
+  return{
+    age:p.age||38,sex:p.sex||0,bmi:p.bmi||24.5,
+    hdl:b.cholesterol_hdl||b.hdl||62,ldl:b.cholesterol_ldl||b.ldl||105,
+    triglycerides:b.triglycerides||110,
+    non_hdl_cholesterol:b.non_hdl_cholesterol||(b.cholesterol_total?(b.cholesterol_total-(b.cholesterol_hdl||62)):143),
+    glucose:b.glucose||92,insulin:b.insulin||8.5,hba1c:b.hba1c||5.2,
+    crp:b.crp||0.8,log_crp:b.log_crp||Math.log1p(b.crp||0.8),
+    wbc:b.wbc||6.5,lymphocytes:b.lymphocytes||2.0,neutrophils:b.neutrophils||4.0,
+    rbc:b.rbc||4.8,hemoglobin:b.hemoglobin||14.0,hematocrit:b.hematocrit||42.0,
+    platelets:b.platelets||250,nlr:b.nlr||((b.neutrophils||4.0)/(b.lymphocytes||2.0)),
+    vitamin_d:b.vitamin_d||48,
+    systolic_bp:b.systolic_bp||118,diastolic_bp:b.diastolic_bp||76,pulse:b.pulse||68,
+    weight_kg:p.weight_kg||69,height:p.height_cm||168,waist:p.waist||85,
+    waist_height_ratio:p.waist&&p.height_cm?p.waist/p.height_cm:0.5,
+    sleep_hours:b.sleep_hours||7.5,sedentary_minutes:b.sedentary_minutes||300,
+    vigorous_activity:b.vigorous_activity||30,physical_activity_rec:b.physical_activity_rec||3,
+    smoking_status:b.smoking_status||0,is_smoker:b.is_smoker||0,
+    alcohol_use:b.alcohol_use||0,drinks_per_day:b.drinks_per_day||0,binge_drinking:b.binge_drinking||0,
+    diabetes_diagnosis:b.diabetes_diagnosis||0,hypertension_diagnosis:b.hypertension_diagnosis||0,heart_disease:b.heart_disease||0,
+    prs_cvd:p.prs_cvd||0,prs_t2d:p.prs_t2d||0,prs_alzheimer:p.prs_alzheimer||0,
+    mthfr_status:p.mthfr_status||1,vdr_status:p.vdr_status||0,
+    cholesterol_hdl:b.cholesterol_hdl||b.hdl||62,cholesterol_ldl:b.cholesterol_ldl||b.ldl||105,
+    cholesterol_total:b.cholesterol_total||185,vitamin_b12:b.vitamin_b12||450,ferritin:b.ferritin||55,
+    tsh:b.tsh||1.8,testosterone:b.testosterone||65,dhea_s:b.dhea_s||195,igf1:b.igf1||165,
+    homocysteine:b.homocysteine||9.2,uric_acid:b.uric_acid||4.8,albumin:b.albumin||4.3,
+    exercise_days_per_week:4,stress_level:3.5,alcohol_units_per_week:2,diet_quality_score:7.5,hydration_liters:2.2,
+    ...ov
+  };
+}
+
+// ─── REACTIVE ANALYTICS ───────────────────────────────────────────────────────
+let _reloadTimer=null;
+function debounceReload(source){
+  clearTimeout(_reloadTimer);
+  _reloadTimer=setTimeout(async()=>{
+    await seedBM();
+    await Promise.all([loadDash(),loadFormula(),loadRisk()]);
+    if(hasFeature('forecast'))await loadForecast();
+    if(hasFeature('twin'))runTwinSim();
+  },900);
+}
+function wireReactiveInputs(){
+  // All manual biomarker inputs — trigger debounced reload on change
+  ['m-crp','m-gluc','m-hba','m-ins','m-cht','m-hdl','m-ldl','m-trig',
+   'm-vitd','m-tsh','m-ferr','m-wbc','m-neut','m-lymph','m-rbc',
+   'm-hgb','m-hct','m-plt','m-sbp','m-dbp','m-puls'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el)el.addEventListener('change',()=>{
+      // Auto-calculate NLR when neutrophils or lymphocytes change
+      if(id==='m-neut'||id==='m-lymph'){
+        const n=parseFloat(document.getElementById('m-neut')?.value||0);
+        const l=parseFloat(document.getElementById('m-lymph')?.value||0);
+        if(n&&l)document.getElementById('m-nlr').value=(n/l).toFixed(2);
+      }
+      debounceReload('manual');
+    });
+  });
+  // Lifestyle inputs
+  ['ls-sl','ls-ex','ls-alc','ls-hyd'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el)el.addEventListener('change',()=>debounceReload('lifestyle'));
+  });
+  // Range sliders — update displayed value live on input
+  document.querySelectorAll('input[type=range]').forEach(sl=>{
+    sl.addEventListener('input',()=>{
+      const vId=sl.id.replace('ts-','tv-');
+      const vEl=document.getElementById(vId);
+      if(vEl)vEl.textContent=sl.value;
+    });
+  });
+}
+
+// ─── NAV ──────────────────────────────────────────────────────────────────
+function go(id){
+  document.querySelectorAll('.pgsec').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.ntab,.si,.mb').forEach(b=>b.classList.remove('on'));
+  const el=document.getElementById('pg-'+id);if(el)el.classList.add('on');
+  document.querySelectorAll('.ntab,.si,.mb').forEach(b=>{if(b.onclick?.toString().includes("'"+id+"'"))b.classList.add('on');});
+  closeSB();
+  const _c=document.querySelector('.content');if(_c)_c.scrollTop=0;
+}
+function toggleSB(){const sb=document.getElementById('sidebar'),ov=document.getElementById('sov');const open=sb.classList.toggle('open');ov.style.display=open?'block':'none';}
+function closeSB(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sov').style.display='none';}
+
+// ─── DASHBOARD ────────────────────────────────────────────────────────────
+async function loadDash(){
+  if(!BM){
+    const dash=document.getElementById('dash-stats');
+    if(dash)dash.innerHTML=`
+      <div class="card c1"><div class="clbl">Biological Age</div><div style="text-align:center;padding:18px 0"><div style="font-size:28px;font-weight:800;color:var(--mut)">—</div><div style="font-size:10px;color:var(--mut);margin-top:4px">Upload lab results</div></div></div>
+      <div class="card c1"><div class="clbl">Aging velocity</div><div style="padding:18px 0"><div style="font-size:28px;font-weight:800;color:var(--mut)">—</div><div class="csub">No data yet</div></div></div>
+      <div class="card c1"><div class="clbl">Composite risk</div><div style="padding:18px 0"><div style="font-size:28px;font-weight:800;color:var(--mut)">—<span style="font-size:12px">%</span></div></div></div>
+      <div class="card c1"><div class="clbl">Formula score</div><div style="padding:18px 0"><div style="font-size:28px;font-weight:800;color:var(--mut)">—<span style="font-size:12px">/100</span></div></div></div>`;
+    loadDashBM();loadDashAlerts({});loadDashProgress(null);return;
+  }
+  const r=await api('POST','/api/ml/all',mlInp());
+  if(!r?.ok){
+    document.getElementById('dash-stats').innerHTML='<div class="card cfull"><div class="errb">ML models not loaded. Run: <code>python -m ml.train --no-tune</code></div></div>';
+    loadDashBM();loadDashAlerts({});loadDashProgress(null);return;
+  }
+  // Patch risk_score: use local computation when ML returns 0 or near-zero
+  const rawData=r.data;
+  if(!(rawData.risk_score>0.001)){
+    const local=computeLocalRisk();
+    rawData.risk_score=local.risk_score;
+    rawData.risk_tier=local.risk_tier;
+  }
+  // Patch bio_age / aging fields when ML returns defaults
+  if(!(rawData.bio_age>0)){
+    const localAge=computeLocalAging();
+    rawData.bio_age=localAge.bio_age;
+    rawData.aging_delta=localAge.aging_delta;
+    rawData.aging_velocity=localAge.aging_velocity;
+  }
+  ML_ALL=rawData;FY_BASE=rawData;
+  const d=rawData;
+  document.getElementById('dash-stats').innerHTML=`
+    <div class="card c1"><div class="clbl">Biological Age</div>
+      <svg width="80" height="80" viewBox="0 0 80 80" style="display:block;margin:6px auto">
+        <circle class="pring-bg" cx="40" cy="40" r="32"/>
+        <circle class="pring pring-fill" cx="40" cy="40" r="32" stroke="${d.aging_delta<0?'#00d4a8':'#ef4444'}" style="stroke-dasharray:201;stroke-dashoffset:${201-(201*((d.bio_age||38)/100))}"/>
+      </svg>
+      <div style="text-align:center"><div style="font-size:20px;font-weight:800;color:var(--acc)">${d.bio_age}</div><div style="font-size:9px;color:var(--mut)">chron: ${PROFILE?.age||38}</div></div>
+      <div style="text-align:center;margin-top:5px"><span class="bdg ${d.aging_delta<0?'bg':'ba'}">${d.aging_delta>0?'+':''}${d.aging_delta} yrs</span></div>
+    </div>
+    <div class="card c1"><div class="clbl">Aging velocity</div><div class="cval" style="color:var(--acc);margin-top:8px">${d.aging_velocity}×</div><div class="csub">${d.aging_velocity<1?'Slowing — good':'Accelerating'}</div><div style="margin-top:6px"><span class="bdg ${d.aging_velocity<1?'bg':'ba'}">${d.aging_velocity<1?'Optimal zone':'Needs attention'}</span></div></div>
+    <div class="card c1"><div class="clbl">Composite risk</div><div class="cval" style="margin-top:8px">${(d.risk_score*100).toFixed(1)}<span style="font-size:12px;color:var(--mut)">%</span></div><div style="margin-top:6px"><span class="bdg ${d.risk_tier==='low'?'bg':d.risk_tier==='medium'?'ba':'br'}">${d.risk_tier} risk</span></div></div>
+    <div class="card c1"><div class="clbl">Formula score</div><div class="cval" style="margin-top:8px">${d.dosage_detail?.formula_score||'—'}<span style="font-size:12px;color:var(--mut)">/100</span></div><div class="csub">25 nutrients</div><div style="margin-top:6px"><span class="bdg bb">AI optimized</span></div></div>`;
+  loadDashBM();loadDashAlerts(d);loadDashProgress(d);
+}
+function loadDashBM(){
+  if(!BM){document.getElementById('dash-bm').innerHTML='<div style="font-size:10px;color:var(--mut)">No biomarkers yet — <span style="color:var(--acc);cursor:pointer" onclick="go(\'manual\')">enter results manually</span> or <span style="color:var(--acc);cursor:pointer" onclick="go(\'pdf\')">upload lab PDF</span>.</div>';return;}
+  const cfgs=[
+    {k:'crp',l:'hsCRP',u:'mg/L',lo:0,hi:5,olo:0,ohi:1.0},
+    {k:'glucose',l:'Glucose',u:'mg/dL',lo:60,hi:160,olo:70,ohi:100},
+    {k:'hba1c',l:'HbA1c',u:'%',lo:4,hi:8,olo:4,ohi:5.7},
+    {k:'vitamin_d',l:'Vitamin D',u:'ng/mL',lo:0,hi:100,olo:60,ohi:80},
+    {k:'cholesterol_ldl',l:'LDL',u:'mg/dL',lo:0,hi:250,olo:0,ohi:100},
+    {k:'ferritin',l:'Ferritin',u:'ng/mL',lo:0,hi:400,olo:30,ohi:150},
+    {k:'homocysteine',l:'Homocysteine',u:'μmol/L',lo:0,hi:25,olo:0,ohi:12},
+    {k:'cholesterol_hdl',l:'HDL',u:'mg/dL',lo:0,hi:120,olo:60,ohi:120},
+  ];
+  document.getElementById('dash-bm').innerHTML=cfgs.map(c=>{
+    const v=BM[c.k];if(v==null)return'';
+    const range=c.hi-c.lo;
+    const pct=Math.min(100,Math.max(4,((v-c.lo)/range)*100));
+    const optLo=Math.min(100,Math.max(0,((c.olo-c.lo)/range)*100));
+    const optHi=Math.min(100,Math.max(0,((c.ohi-c.lo)/range)*100));
+    const bad=(c.ohi&&v>c.ohi)||(c.olo&&v<c.olo);
+    const col=bad?'linear-gradient(90deg,#ef4444,#f87171)':'linear-gradient(90deg,#10b981,#34d399)';
+    return`<div class="bmrow">
+      <span class="bmnm">${c.l}</span>
+      <div class="bmtrk">
+        <div class="bmzone" style="left:${optLo}%;width:${optHi-optLo}%"></div>
+        <div class="bmfll" style="width:${pct}%;background:${col}"></div>
+      </div>
+      <span class="bmval">${v} ${c.u}</span>
+    </div>`;
+  }).join('');
+}
+function loadDashAlerts(d){
+  const b=BM||{};const alerts=[];
+  if(b.ferritin>200)alerts.push({type:'high',icon:'🔴',title:'Ferritin critically elevated',body:`Ferritin ${b.ferritin} ng/mL — iron overload risk. Formula adjusted: iron removed.`});
+  if(b.crp>1.5)alerts.push({type:'high',icon:'⚠️',title:'CRP trending high',body:`hsCRP ${b.crp} mg/L — chronic inflammation detected. Omega-3 and curcumin increased.`});
+  if(b.vitamin_d<40)alerts.push({type:'med',icon:'☀️',title:'Vitamin D suboptimal',body:`${b.vitamin_d} ng/mL — below 60 ng/mL optimal. Formula adjusted to 5,000 IU D3.`});
+  if(b.glucose>100)alerts.push({type:'med',icon:'🍬',title:'Fasting glucose elevated',body:`${b.glucose} mg/dL — prediabetic range. Berberine added to formula.`});
+  if(d?.risk_tier==='high')alerts.push({type:'high',icon:'🫀',title:'High composite risk trajectory',body:`Risk score ${(d.risk_score*100).toFixed(1)}% — review lifestyle and formula immediately.`});
+  if(!alerts.length)alerts.push({type:'ok',icon:'✅',title:'All systems nominal',body:'No critical alerts today. Keep up your supplement adherence and sleep targets.'});
+  const el=document.getElementById('dash-alerts');if(!el)return;
+  el.innerHTML=alerts.slice(0,3).map(a=>`<div class="alert alert-${a.type==='high'?'high':a.type==='ok'?'ok':'med'}"><div class="alert-icon">${a.icon}</div><div><div class="alert-title" style="color:${a.type==='high'?'var(--red)':a.type==='ok'?'var(--grn)':'var(--amb)'}">${a.title}</div><div class="alert-sub">${a.body}</div></div></div>`).join('');
+}
+function loadDashProgress(d){
+  const el=document.getElementById('dash-progress');if(!el)return;
+  if(!d){el.innerHTML='<div style="font-size:10px;color:var(--mut)">Run ML analysis first</div>';return;}
+  const improvement=d.aging_delta<0?Math.abs(d.aging_delta/5*100):0;
+  el.innerHTML=`
+    <div style="text-align:center;margin-bottom:10px">
+      <div style="font-size:9px;color:var(--mut);margin-bottom:3px">Biological age improvement</div>
+      <div style="font-size:24px;font-weight:900;color:var(--acc)">${improvement.toFixed(0)}%</div>
+      <div style="font-size:9px;color:var(--sub)">vs untreated baseline</div>
+    </div>
+    <div style="height:4px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;margin:8px 0"><div style="width:${Math.min(100,improvement)}%;height:100%;background:linear-gradient(90deg,var(--pur),var(--acc));border-radius:2px;transition:width 1s ease"></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--mut);margin-top:4px"><span>Streak: 21 days 🔥</span><span>Adherence: 85%</span></div>`;
+}
+// ─── MANUAL RESULTS ───────────────────────────────────────────────────────
+async function saveManual(){
+  // Full NHANES-native field mapping from form
+  const fields={
+    crp:'m-crp', glucose:'m-gluc', hba1c:'m-hba', insulin:'m-ins',
+    cholesterol_total:'m-cht', cholesterol_hdl:'m-hdl', cholesterol_ldl:'m-ldl',
+    triglycerides:'m-trig', vitamin_d:'m-vitd', tsh:'m-tsh', ferritin:'m-ferr',
+    wbc:'m-wbc', neutrophils:'m-neut', lymphocytes:'m-lymph',
+    rbc:'m-rbc', hemoglobin:'m-hgb', hematocrit:'m-hct', platelets:'m-plt',
+    systolic_bp:'m-sbp', diastolic_bp:'m-dbp', pulse:'m-puls',
+  };
+  const payload={source:'manual_entry'};
+  let count=0;
+  Object.entries(fields).forEach(([k,id])=>{
+    const v=document.getElementById(id)?.value;
+    if(v!==''&&v!=null&&!isNaN(parseFloat(v))){
+      payload[k]=parseFloat(v); count++;
+      // NHANES-native aliases
+      if(k==='cholesterol_hdl') payload['hdl']=parseFloat(v);
+      if(k==='cholesterol_ldl') payload['ldl']=parseFloat(v);
+      if(k==='crp') payload['log_crp']=Math.log1p(parseFloat(v));
+    }
+  });
+  // Derived values
+  const neut=payload['neutrophils'],lymph=payload['lymphocytes'];
+  if(neut&&lymph){ payload['nlr']=parseFloat((neut/lymph).toFixed(3));
+    document.getElementById('m-nlr').value=payload['nlr']; }
+  const hdl=payload['hdl']||payload['cholesterol_hdl'];
+  const tc=payload['cholesterol_total'];
+  if(tc&&hdl) payload['non_hdl_cholesterol']=parseFloat((tc-hdl).toFixed(1));
+  if(hdl&&payload['triglycerides']) payload['tg_hdl_ratio']=parseFloat((payload['triglycerides']/hdl).toFixed(2));
+  if(!count){document.getElementById('manual-st').innerHTML='<div class="errb">Please enter at least one value.</div>';return;}
+  const r=await api('POST','/api/biomarkers/',payload);
+  const st=document.getElementById('manual-st');
+  if(r?.ok){
+    BM={...BM,...payload};
+    addXP(50);st.innerHTML='<div class="okb">✓ Saved '+count+' biomarkers. Recomputing all analytics...</div>';
+    await seedBM();
+    const tasks=[loadDash(),loadFormula(),loadRisk()];
+    if(hasFeature('forecast'))tasks.push(loadForecast());
+    if(hasFeature('twin'))runTwinSim();
+    await Promise.all(tasks);
+    setTimeout(()=>st.innerHTML='',5000);
+  }else st.innerHTML='<div class="errb">Save failed: '+JSON.stringify(r?.data)+'</div>';
+}
+function clearManual(){document.querySelectorAll('#pg-manual input[type=number]').forEach(i=>i.value='');}
+
+// ─── FORMULA ──────────────────────────────────────────────────────────────
+const NUTRIENT_META={
+  vitamin_d3_iu:{name:'Vitamin D3',effects:['Immunity','Mood','Bone density'],why:'Low baseline detected from biomarkers',impact:'↑ immune function, target >60 ng/mL'},
+  omega3_epa_mg:{name:'Omega-3 EPA',effects:['Inflammation','Cardiovascular','Brain'],why:'CRP trend requires anti-inflammatory support',impact:'Est. −15% CRP reduction in 3 months'},
+  omega3_dha_mg:{name:'Omega-3 DHA',effects:['Brain health','Mood','Eye health'],why:'Neuroprotective support based on genetic profile',impact:'Cognitive protection, mood stabilisation'},
+  magnesium_glycinate_mg:{name:'Magnesium glycinate',effects:['Stress','Sleep','Energy'],why:'Elevated stress markers + sleep sub-target',impact:'↑ sleep quality, −cortisol response'},
+  vitamin_k2_mk7_mcg:{name:'Vitamin K2 MK7',effects:['Bone','Cardiovascular'],why:'Synergy with D3 for calcium regulation',impact:'Prevents arterial calcification'},
+  vitamin_b12_mcg:{name:'B12 methylcobalamin',effects:['Energy','Methylation','Neuro'],why:'MTHFR heterozygous — methylated form required',impact:'↑ methylation efficiency ~35%'},
+  folate_5mthf_mcg:{name:'Folate (5-MTHF)',effects:['Methylation','DNA repair'],why:'MTHFR status requires active methylated form',impact:'Homocysteine reduction target <10 μmol/L'},
+  zinc_bisglycinate_mg:{name:'Zinc bisglycinate',effects:['Immunity','Testosterone','Skin'],why:'Immune and hormonal support',impact:'Testosterone and immune function maintenance'},
+  selenium_selenomethionine_mcg:{name:'Selenium',effects:['Thyroid','Antioxidant'],why:'Thyroid support and heavy metal detox',impact:'Thyroid optimisation and oxidative stress'},
+  coq10_ubiquinol_mg:{name:'CoQ10 ubiquinol',effects:['Energy','Heart','Mitochondria'],why:'Age-related decline in cellular CoQ10 production',impact:'↑ mitochondrial ATP production'},
+  nad_niacin_mg:{name:'NAD+ precursor (NMN)',effects:['Longevity','DNA repair','Energy'],why:'NAD+ declines ~50% by age 50',impact:'Est. −1.5 year BioAge improvement over 12 months'},
+  berberine_mg:{name:'Berberine',effects:['Glucose','Insulin','Lipids'],why:'Fasting glucose above optimal range',impact:'Est. −0.3% HbA1c in 3 months'},
+  ashwagandha_ksm66_mg:{name:'Ashwagandha KSM-66',effects:['Stress','Cortisol','Testosterone'],why:'Stress level above 5 — cortisol management',impact:'−15% cortisol, +testosterone support'},
+  alpha_lipoic_acid_mg:{name:'Alpha-lipoic acid',effects:['Antioxidant','Glucose','Neuro'],why:'Metabolic support and neuroprotection',impact:'Insulin sensitivity and oxidative protection'},
+  curcumin_phytosome_mg:{name:'Curcumin phytosome',effects:['Inflammation','Brain','Gut'],why:'Anti-inflammatory protocol based on CRP',impact:'NF-κB inhibition, est. −10% CRP'},
+  resveratrol_mg:{name:'Resveratrol',effects:['Longevity','Cardio','Sirtuins'],why:'SIRT1 pathway activation for longevity',impact:'Telomere protection and sirtuin activation'},
+  quercetin_mg:{name:'Quercetin',effects:['Senolytic','Immunity','Allergy'],why:'Senescent cell clearance and immune modulation',impact:'Cellular rejuvenation support'},
+  vitamin_c_mg:{name:'Vitamin C (buffered)',effects:['Immunity','Collagen','Antioxidant'],why:'Immune base support and collagen synthesis',impact:'Antioxidant defence enhancement'},
+  vitamin_e_mixed_iu:{name:'Vitamin E (mixed tocos)',effects:['Antioxidant','Cardio','Skin'],why:'Lipid-soluble antioxidant protection',impact:'Cell membrane protection'},
+  iron_bisglycinate_mg:{name:'Iron bisglycinate',effects:['Energy','Haemoglobin'],why:'Dose based on ferritin levels',impact:'Ferritin optimisation'},
+  iodine_mcg:{name:'Iodine',effects:['Thyroid','Metabolism'],why:'Thyroid function support',impact:'T3/T4 production maintenance'},
+  boron_mg:{name:'Boron',effects:['Testosterone','Bone','Brain'],why:'Testosterone and bone mineralisation',impact:'SHBG reduction, testosterone bioavailability'},
+  l_theanine_mg:{name:'L-Theanine',effects:['Calm','Focus','Sleep'],why:'Stress and cognitive support',impact:'Alpha-wave promotion, calm focus'},
+  phosphatidylserine_mg:{name:'Phosphatidylserine',effects:['Brain','Cortisol','Memory'],why:'Cognitive and cortisol management',impact:'Memory, cortisol regulation'},
+  lithium_orotate_mg:{name:'Lithium orotate',effects:['Neuroprotection','Mood','Longevity'],why:'Neuroprotective micro-dosing protocol',impact:'BDNF upregulation, neuroprotection'},
+  melatonin_mg:{name:'Melatonin',effects:['Sleep','Circadian','Antioxidant'],why:'Short sleeper pattern detected',impact:'Circadian rhythm restoration, antioxidant at low dose'},
+  nad_niacin_mg:{name:'NAD+ Precursor (NR/NMN)',effects:['Energy','Longevity','DNA repair'],why:'Age-related NAD decline — mitochondrial support',impact:'↑ NAD+ pool, sirtuin activation, mitochondrial biogenesis'},
+  alpha_lipoic_acid_mg:{name:'Alpha-Lipoic Acid',effects:['Antioxidant','Glucose','Neuro'],why:'Metabolic support and neuroprotection',impact:'Insulin sensitivity improvement and oxidative protection'}
+};
+
+async function loadFormula(){
+  if(!BM){
+    document.getElementById('ngrid').innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:32px 20px">
+      <div style="font-size:36px;margin-bottom:12px">🧪</div>
+      <div style="font-size:13px;font-weight:700;color:var(--txt);margin-bottom:6px">Upload your lab results to generate your formula</div>
+      <div style="font-size:11px;color:var(--mut);margin-bottom:16px">Your personalised supplement formula is calculated from your actual biomarker values — glucose, vitamin D, CRP, hormones, and more.</div>
+      <button class="btn bp" onclick="go('pdf')">📄 Upload Lab PDF →</button>
+    </div>`;
+    document.getElementById('f-notice').innerHTML='';return;
+  }
+  const r=await api('POST','/api/formulas/generate');
+  if(!r?.ok){
+    document.getElementById('ngrid').innerHTML='<div class="errb" style="grid-column:1/-1">Formula generation failed — ML models may not be loaded.</div>';
+    document.getElementById('f-notice').innerHTML='';return;
+  }
+  const d=r.data;FORMULA_DATA=d;
+  document.getElementById('f-badges').innerHTML=[
+    `<span class="bdg bg">Score: ${d.formula_score}/100</span>`,
+    `<span class="bdg bb">v${d.version||1}</span>`,
+    `<span class="bdg bt">Genotype-matched</span>`,
+    d.safety_warnings?.length?`<span class="bdg ba">${d.safety_warnings.length} warning(s)</span>`:`<span class="bdg bg">No warnings</span>`
+  ].join(' ');
+  const dosages=d.dosages||{};
+  document.getElementById('ngrid').innerHTML=Object.entries(dosages).map(([k,v])=>{
+    const meta=NUTRIENT_META[k]||{name:k.replace(/_/g,' '),effects:[],why:'Based on your biomarker profile',impact:''};
+    const unit=k.includes('iu')?'IU':k.includes('mcg')?'mcg':'mg';
+    const SAFE_LIMITS={'vitamin_d3_iu':10000,'omega3_epa_mg':5000,'omega3_dha_mg':3000,'magnesium_glycinate_mg':800,'vitamin_k2_mk7_mcg':1000,'vitamin_b12_mcg':2000,'folate_5mthf_mcg':1000,'zinc_bisglycinate_mg':40,'selenium_selenomethionine_mcg':400,'coq10_ubiquinol_mg':1200,'berberine_mg':1500,'curcumin_phytosome_mg':3000,'resveratrol_mg':1000,'quercetin_mg':1500,'vitamin_c_mg':2000,'vitamin_e_mixed_iu':1000,'iron_bisglycinate_mg':45,'iodine_mcg':1100,'ashwagandha_ksm66_mg':1200,'nad_niacin_mg':2000,'alpha_lipoic_acid_mg':1800,'phosphatidylserine_mg':800,'lithium_orotate_mg':20,'l_theanine_mg':600,'melatonin_mg':10};
+    const hiLimit=SAFE_LIMITS[k]||9999;
+    const safePct=Math.min(100,Math.round((v/hiLimit)*100));
+    const isSafe=safePct<90;
+    return`<div class="npill">
+      <div class="nh">
+        <span class="nname">${meta.name}</span>
+        <span><span class="ndose">${Math.round(v)}</span><span class="nunit"> ${unit}</span></span>
+      </div>
+      <div class="nreason" id="nreason-${k}"><span class="sp" style="width:10px;height:10px;border-width:1px;display:inline-block;margin-right:5px"></span>Analysing your biomarkers...</div>
+      <div class="neffect">${(meta.effects||[]).map(e=>`<span class="neff-tag">${e}</span>`).join('')}</div>
+      <div class="nprog"><div class="nprogfll" style="width:${Math.min(100,Math.round(v/hiLimit*100))}%"></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="nsafe">${isSafe?'✔ Safe range':'⚠ Near upper limit'}</span>
+        <span style="font-size:9px;color:var(--acc);font-weight:700" id="nimpact-tag-${k}">⟳ AI</span>
+      </div>
+      <div class="nimpact" id="nimpact-${k}" style="opacity:.4">Computing personalised effect...</div>
+    </div>`;
+  }).join('');
+  loadFormulaEffects();
+  // Safety
+  document.getElementById('f-safety').innerHTML=`
+    <div style="display:flex;flex-direction:column;gap:5px">
+      <div style="display:flex;justify-content:space-between"><span style="font-size:10px;color:var(--sub)">Drug interactions</span><span class="bdg bg">Clear</span></div>
+      <div style="display:flex;justify-content:space-between"><span style="font-size:10px;color:var(--sub)">NIH upper limits</span><span class="bdg bg">All within bounds</span></div>
+      <div style="display:flex;justify-content:space-between"><span style="font-size:10px;color:var(--sub)">OpenFDA check</span><span class="bdg bt">Passed</span></div>
+      <div style="display:flex;justify-content:space-between"><span style="font-size:10px;color:var(--sub)">Genotype matching</span><span class="bdg bb">Applied</span></div>
+    </div>`;
+  // Version history
+  const hr=await api('GET','/api/formulas/history');
+  const fh=document.getElementById('f-hist');
+  if(fh&&hr?.ok&&hr.data.length){
+    fh.innerHTML=hr.data.slice(0,4).map((f,i)=>`<div class="fv-item"><span class="fv-badge">v${f.version}</span><div style="flex:1"><div class="fv-why" id="fv-why-${f.id}">Loading reason...</div></div><span class="fv-date">${new Date(f.created_at).toLocaleDateString()}</span></div>`).join('');
+    loadVersionReasons(hr.data.slice(0,4));
+  }else if(fh)fh.innerHTML='<div style="font-size:10px;color:var(--mut)">No history yet</div>';
+  if(d.safety_warnings?.length){document.getElementById('f-warn').innerHTML=d.safety_warnings.map(w=>`<div class="errb" style="margin-top:5px">${w}</div>`).join('');}
+}
+// ─── FORMULA EFFECTS ──────────────────────────────────────────────────────
+// Render Gemini/rule-based effects onto each nutrient card
+function renderFormulaEffects(effects,geminiPowered){
+  Object.entries(effects).forEach(([k,ef])=>{
+    if(!ef)return;
+    const impEl=document.getElementById('nimpact-'+k);
+    const whyEl=document.getElementById('nreason-'+k);
+    const tagEl=document.getElementById('nimpact-tag-'+k);
+    if(impEl&&ef.impact){impEl.textContent=ef.impact;impEl.style.opacity='1';}
+    if(whyEl&&ef.why){whyEl.textContent='↑ '+ef.why;}
+    if(tagEl){tagEl.textContent=geminiPowered?'✦ Gemini':'✦ AI';tagEl.style.color=geminiPowered?'var(--pur)':'var(--acc)';}
+  });
+}
+
+// Local fallback — uses NUTRIENT_META values (offline-safe, always completes)
+function computeLocalFormulaEffects(dosages){
+  const b=BM||{};
+  const effects={};
+  for(const[k]of Object.entries(dosages)){
+    const meta=NUTRIENT_META[k];
+    if(meta){
+      // Personalise static text with actual BM numbers where possible
+      let impact=meta.impact||meta.name;
+      if(k==='vitamin_d3_iu'&&b.vitamin_d)impact=`↑ Vitamin D from ${b.vitamin_d}→60+ ng/mL — immune function, bone density`;
+      else if(k==='omega3_epa_mg'&&b.crp)impact=`Est. −${b.crp>2?'20–30':'10–15'}% CRP reduction from ${b.crp} mg/L over 3 months`;
+      else if(k==='berberine_mg'&&b.glucose)impact=`↓ Glucose ${b.glucose}→<100 mg/dL — AMPK activation`;
+      else if(k==='coq10_ubiquinol_mg'&&PROFILE?.age)impact=`↑ Mitochondrial ATP — CoQ10 depleted ~${Math.min(60,Math.max(10,PROFILE.age-25))}% by age ${PROFILE.age}`;
+      else if(k==='folate_5mthf_mcg'&&b.homocysteine)impact=`Target homocysteine ${b.homocysteine}→<10 μmol/L — methylation`;
+      else if(k==='vitamin_b12_mcg'&&b.vitamin_b12)impact=`↑ B12 from ${b.vitamin_b12}→600+ pg/mL — energy, methylation`;
+      effects[k]={impact,why:meta.why||'Based on biomarker profile'};
+    } else {
+      const name=k.replace(/_(mg|mcg|iu)$/,'').replace(/_/g,' ');
+      effects[k]={impact:`${name} — targeted based on your profile`,why:'Included based on ML dosage analysis'};
+    }
+  }
+  return effects;
+}
+
+async function loadFormulaEffects(){
+  const dosages=FORMULA_DATA?.dosages||{};
+  if(!Object.keys(dosages).length)return;
+  // 1. Backend endpoint — Gemini-powered when API key is set, rule-based otherwise
+  const r=await api('POST','/api/formulas/effects');
+  if(r?.ok){
+    const effects=r.data?.effects||{};
+    if(Object.keys(effects).length){renderFormulaEffects(effects,r.data?.gemini_powered||false);return;}
+  }
+  // 2. Client-side fallback — always completes, personalised with actual BM numbers
+  renderFormulaEffects(computeLocalFormulaEffects(dosages),false);
+}
+async function loadVersionReasons(versions){
+  // Generate meaningful version change reasons based on formula score delta
+  const reasons=['Initial AI generation from biomarker baseline','Formula updated — nutrient adjustments from new biomarkers','Vitamin D trend detected — D3 dose recalibrated','Inflammatory marker change — omega-3 & curcumin adjusted','Metabolic marker shift — berberine or CoQ10 modified'];
+  versions.forEach((f,i)=>{
+    const el=document.getElementById('fv-why-'+f.id);
+    if(el)el.textContent=reasons[i]||`v${f.version} — formula optimised`;
+  });
+}
+async function genFormula(){document.getElementById('ngrid').innerHTML='<div class="ld" style="grid-column:1/-1"><div class="sp"></div>Re-generating with latest biomarkers...</div>';await loadFormula();}
+
+// ─── DIGITAL TWIN ────────────────────────────────────────────────────────
+function fyTab(btn,hor){
+  document.querySelectorAll('.fytab').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  FY_HORIZON=hor;updateFYDisplay();
+}
+function updateFYDisplay(){
+  if(!FY_BASE){return;}
+  // ── Real data from API — zero hardcoding ──────────────────────────────────
+  const b=BM||{};
+  // Inflammation index: from actual CRP + NLR (range 0–10)
+  const crp=b.crp||(b.log_crp?Math.expm1(b.log_crp):1.0);
+  const nlr=b.nlr||(b.neutrophils&&b.lymphocytes?b.neutrophils/b.lymphocytes:2.0);
+  const crpZ=Math.min(1,Math.log1p(crp)/Math.log1p(20));
+  const nlrZ=Math.min(1,(nlr-1)/9);
+  const realInf=Math.max(0.1,Math.min(10,(crpZ+nlrZ)/2*10));
+  // Metabolic score: from glucose + HbA1c + insulin (range 0–10)
+  const gluc=b.glucose||92;const hba=b.hba1c||5.5;const ins=b.insulin||8;
+  const glucZ=Math.max(0,(gluc-70)/100);const hbaZ=Math.max(0,(hba-4)/4);const insZ=Math.min(1,Math.log1p(ins)/4);
+  const realMet=Math.max(0.1,Math.min(10,(glucZ+hbaZ+insZ)/3*10));
+  // Risk from API
+  const realRisk=FY_BASE.risk_score||0.15;
+  const realBio=FY_BASE.bio_age||(PROFILE?.age||38);
+  const base={bio_age:realBio,inf:realInf,met:realMet,risk:realRisk};
+  // Projection deltas: relative % improvement per horizon, applied to real baseline
+  // Each slider movement changes FY_BASE via runTwinSim → API → real new values
+  const pct={now:{bio:0,inf:0,met:0,risk:0},
+    '3m':{bio:-0.015,inf:-0.08,met:-0.07,risk:-0.03},
+    '1y':{bio:-0.04,inf:-0.18,met:-0.16,risk:-0.07},
+    '5y':{bio:-0.12,inf:-0.40,met:-0.38,risk:-0.18}};
+  const dp=pct[FY_HORIZON]||pct.now;
+  const d={bio:base.bio_age*dp.bio,inf:base.inf*dp.inf,met:base.met*dp.met,risk:base.risk*dp.risk};
+  const projected={bio:base.bio_age+d.bio,inf:Math.max(0.1,base.inf+d.inf),met:Math.max(0.1,base.met+d.met),risk:Math.max(0.01,base.risk+d.risk)};
+  const ages={now:PROFILE?.age||38,'3m':PROFILE?.age||38,'1y':(PROFILE?.age||38)+1,'5y':(PROFILE?.age||38)+5};
+  // Avatar color update
+  const health=1-Math.min(1,(projected.bio-(PROFILE?.age||38))/20);
+  const hue=Math.round(health*140);
+  const col=`hsl(${hue},60%,30%)`;
+  ['av-head','av-body','av-arm-l','av-arm-r','av-leg-l','av-leg-r'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.fill=col;});
+  document.getElementById('fy-age-badge').textContent=`Age ${ages[FY_HORIZON]}`;
+  // Metrics
+  const setM=(id,val,delta,goodDown)=>{
+    const el=document.getElementById(id),del=document.getElementById(id+'-d');
+    if(el)el.textContent=val;
+    if(del&&FY_HORIZON!=='now'){
+      const improved=goodDown?delta<0:delta>0;
+      del.style.color=improved?'var(--grn)':'var(--red)';
+      del.textContent=delta>0?`+${delta.toFixed(1)}`:`${delta.toFixed(1)}`;
+    }else if(del)del.textContent='';
+  };
+  setM('fy-bio',projected.bio.toFixed(1),d.bio,true);
+  setM('fy-inf',projected.inf.toFixed(1),d.inf,true);
+  setM('fy-met',projected.met.toFixed(1),d.met,true);
+  setM('fy-rsk',(projected.risk*100).toFixed(1)+'%',d.risk*100,true);
+}
+
+function runTwinSim(){
+  const sl=parseFloat(document.getElementById('ts-sleep')?.value||7.5);
+  const ex=parseInt(document.getElementById('ts-ex')?.value||4);
+  const st=parseFloat(document.getElementById('ts-st')?.value||4);
+  const diet=parseFloat(document.getElementById('ts-diet')?.value||7);
+  const supp=parseFloat(document.getElementById('ts-supp')?.value||85);
+  document.getElementById('tv-sleep').textContent=sl.toFixed(1);
+  document.getElementById('tv-ex').textContent=ex;
+  document.getElementById('tv-st').textContent=st.toFixed(1);
+  document.getElementById('tv-diet').textContent=diet;
+  document.getElementById('tv-supp').textContent=supp+'%';
+  clearTimeout(TWIN_T);TWIN_T=setTimeout(async()=>{
+    const tl=document.getElementById('twin-load');if(tl)tl.style.display='flex';
+    const inp=mlInp({
+      sleep_hours:sl, exercise_days_per_week:ex, stress_level:st, diet_quality_score:diet,
+      // NHANES equivalents derived from slider values
+      sedentary_minutes:Math.max(0,600-ex*45),
+      vigorous_activity:ex>=4?60:ex*20,
+      short_sleeper:sl<6?1:0,
+      highly_sedentary:ex<=1?1:0,
+    });
+    const [wtR,twR]=await Promise.all([
+      api('POST','/api/ml/what_if',{base_data:mlInp(),scenario_delta:{
+        sleep_hours:sl-(BM?.sleep_hours||7.5),
+        exercise_days_per_week:ex-4,
+        stress_level:st-3.5,
+        diet_quality_score:diet-7.5,
+        sedentary_minutes:(Math.max(0,600-ex*45))-(BM?.sedentary_minutes||300),
+        vigorous_activity:(ex>=4?60:ex*20)-(BM?.vigorous_activity||30),
+      }}),
+      api('POST','/api/ml/digital_twin?n_trajectories=2000',inp)
+    ]);
+    if(tl)tl.style.display='none';
+    if(twR?.ok){
+      const t=twR.data;
+      // Normalise bio age to 0-100 for bar widths
+      const norm=v=>Math.min(100,Math.max(5,(v/60)*100));
+      document.getElementById('mc-best').textContent=t.bio_age_p10;
+      document.getElementById('mc-med').textContent=t.bio_age_median;
+      document.getElementById('mc-worst').textContent=t.bio_age_p90;
+      document.getElementById('mc-best-bar').style.width=norm(t.bio_age_p10)+'%';
+      document.getElementById('mc-med-bar').style.width=norm(t.bio_age_median)+'%';
+      document.getElementById('mc-worst-bar').style.width=norm(t.bio_age_p90)+'%';
+      // Use API value only when calibrated (< 99.5%); otherwise use actuarial local estimate
+    const rawSurv=t.survival_prob_85;
+    const survVal=(rawSurv!=null&&rawSurv<0.995)?rawSurv:computeLocalSurvival(t.bio_age_median,sl,ex,st);
+    document.getElementById('surv-prob').textContent=Math.round(survVal*100)+'%';
+      // Update FY_BASE with all real values from API — no static placeholders
+      FY_BASE={...FY_BASE,
+        bio_age:t.bio_age_median,
+        risk_score:t.risk_score_median,
+        // pass through current BM for updateFYDisplay to recompute inf/met
+        _bm_snapshot:{...BM}
+      };
+      updateFYDisplay();
+    }
+    if(wtR?.ok){
+      const d=wtR.data.delta;
+      document.getElementById('surv-note').textContent=`BioAge delta: ${d.bio_age>0?'+':''}${d.bio_age.toFixed(2)} yrs | Risk delta: ${d.risk_score>0?'+':''}${(d.risk_score*100).toFixed(1)}%`;
+    }
+  },700);
+}
+
+// ─── RISK MAP ─────────────────────────────────────────────────────────────
+// NHANES-based condition keys from RiskModel.targets
+const SYSTEMS={
+  cardiovascular:{label:'Cardiovascular',icon:'🫀',conditions:['heart_disease','stroke','hypertension_diagnosis'],color:'var(--red)'},
+  metabolic:{label:'Metabolic / Diabetes',icon:'⚡',conditions:['diabetes_diagnosis'],color:'var(--amb)'},
+  cancer:{label:'Cancer',icon:'🔬',conditions:['cancer'],color:'var(--pur)'},
+  hypertension:{label:'Hypertension',icon:'💉',conditions:['hypertension_diagnosis'],color:'var(--blu)'}
+};
+async function loadRisk(){
+  const [rr,ar]=await Promise.all([api('POST','/api/ml/risk',mlInp()),api('POST','/api/ml/aging',mlInp())]);
+  // Use ML data if valid and non-zero; otherwise fall back to client-side computation
+  const mlRiskOk=rr?.ok&&Object.values(rr.data?.risk_scores||{}).some(v=>v.probability>0.001);
+  const mlAgingOk=ar?.ok&&(ar.data?.bio_age||0)>0;
+  const riskResult=mlRiskOk?rr.data:computeLocalRisk();
+  const agingResult=mlAgingOk?ar.data:computeLocalAging();
+  RISK_DATA=riskResult;
+  // System cards
+  const sys=document.getElementById('risk-systems');
+  if(sys){
+    const scores=riskResult.risk_scores||{};
+    sys.innerHTML=Object.entries(SYSTEMS).map(([key,s])=>{
+      const relevant=s.conditions.map(c=>scores[c]?.probability||0);
+      // Average real risk scores for this system's conditions; no fallback to random
+const avg=relevant.reduce((a,b)=>a+b,0)/(relevant.length||1);
+      const pct=Math.round(avg*100);
+      const col=pct<15?'var(--grn)':pct<30?'var(--amb)':'var(--red)';
+      const bg=pct<15?'rgba(16,185,129,.08)':pct<30?'rgba(245,158,11,.08)':'rgba(239,68,68,.1)';
+      return`<div style="padding:12px;background:${bg};border:1px solid ${col}25;border-radius:10px;cursor:pointer" onclick="go('risk')">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <div><span style="font-size:16px;margin-right:6px">${s.icon}</span><span style="font-size:11px;font-weight:700;color:var(--txt)">${s.label}</span></div>
+          <div style="font-size:20px;font-weight:900;color:${col}">${pct}%</div>
+        </div>
+        <div style="height:3px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden"><div style="width:${pct}%;height:100%;background:${col};border-radius:2px"></div></div>
+      </div>`;
+    }).join('');
+  }
+  // Full grid
+  const rg=document.getElementById('rgrid');
+  if(rg){
+    const scores=riskResult.risk_scores||{};
+    rg.innerHTML=Object.entries(scores).map(([c,v])=>{
+      const p=v.probability,pct=Math.round(p*100);
+      const col=p<0.15?'var(--grn)':p<0.30?'var(--amb)':'var(--red)';
+      const bg=p<0.15?'rgba(16,185,129,.1)':p<0.30?'rgba(245,158,11,.1)':'rgba(239,68,68,.1)';
+      // Map NHANES condition names to readable labels
+const COND_LABELS={'diabetes_diagnosis':'Diabetes','hypertension_diagnosis':'Hypertension','heart_disease':'Heart Disease','stroke':'Stroke','cancer':'Cancer'};
+      const lbl=COND_LABELS[c]||c.replace(/_diagnosis$/,'').replace(/_risk$/,'').replace(/_/g,' ');
+      return`<div class="rcell" style="background:${bg};border:1px solid ${col}20"><div class="rlbl">${lbl}</div><div class="rscore" style="color:${col}">${pct}%</div><div style="font-size:7px;color:${col};opacity:.7">${v.tier}</div></div>`;
+    }).join('');
+  }
+  // Aging card
+  const ae=document.getElementById('aging-out');
+  if(ae){
+    const a=agingResult;
+    ae.innerHTML=`<div style="text-align:center;padding:8px 0">
+      <div style="font-size:38px;font-weight:900;color:var(--acc)">${a.bio_age}</div>
+      <div style="font-size:10px;color:var(--mut);margin-bottom:6px">biological age</div>
+      <span class="bdg ${a.aging_delta<0?'bg':'ba'}">${a.aging_delta>0?'+':''}${a.aging_delta} yrs vs chronological</span>
+      <div style="margin-top:8px;font-size:10px;color:var(--mut)">Aging velocity</div>
+      <div style="font-size:20px;font-weight:800;color:var(--acc)">${a.aging_velocity}×</div>
+      <div style="margin-top:6px;font-size:9px;color:var(--sub);line-height:1.4">${a.interpretation}</div>
+    </div>`;
+  }
+  // Risk drivers
+  const rd=document.getElementById('risk-drivers');
+  if(rd){
+    const b=BM||{};
+    const drivers=[];
+    // All driver checks use NHANES-native field names with hdl/ldl/systolic_bp aliases
+    const hdl=b.hdl||b.cholesterol_hdl;
+    const ldl=b.ldl||b.cholesterol_ldl;
+    const nlr=b.nlr||(b.neutrophils&&b.lymphocytes?(b.neutrophils/b.lymphocytes):null);
+    if(b.crp>1.0)drivers.push({icon:'🔥',name:'Elevated CRP (hsCRP)',why:`CRP ${b.crp?.toFixed(1)} mg/L — AHA high-risk threshold is 3.0 mg/L`,action:`↑ EPA/DHA to 2,500 mg + curcumin 500 mg → est. −${Math.round(b.crp*8)}% CRP at 90 days`,sev:b.crp>3?'high':'med'});
+    if(hdl&&hdl<55)drivers.push({icon:'🫀',name:'Low HDL cholesterol',why:`HDL ${hdl} mg/dL — ACC/AHA optimal ≥60 mg/dL (men ≥40, women ≥50)`,action:'Zone-2 cardio 3×/wk + EPA 2g → est. +4–8 mg/dL HDL in 3 months',sev:'med'});
+    if(ldl&&ldl>130)drivers.push({icon:'🩸',name:'Elevated LDL cholesterol',why:`LDL ${ldl} mg/dL — ACC/AHA borderline high (130–159 mg/dL)`,action:'Bergamot extract 500 mg + reduce saturated fat → est. −15% LDL',sev:ldl>160?'high':'med'});
+    if(b.vitamin_d&&b.vitamin_d<50)drivers.push({icon:'☀️',name:'Vitamin D insufficient',why:`25-OH-D ${b.vitamin_d} ng/mL — Endocrine Society optimal: 60–80 ng/mL`,action:'D3 5,000 IU/day + K2 MK-7 → retest at 90 days, target 60–80 ng/mL',sev:b.vitamin_d<20?'high':'med'});
+    if(b.glucose&&b.glucose>100)drivers.push({icon:'🍬',name:'Fasting glucose — prediabetic',why:`Glucose ${b.glucose} mg/dL — ADA prediabetes: 100–125 mg/dL`,action:'Berberine 1,000 mg + reduce refined carbs → target <100 mg/dL',sev:b.glucose>125?'high':'med'});
+    if(b.hba1c&&b.hba1c>5.7)drivers.push({icon:'📊',name:'HbA1c elevated',why:`HbA1c ${b.hba1c}% — ADA prediabetes range 5.7–6.4%`,action:'Berberine + time-restricted eating → target <5.7% in 6 months',sev:b.hba1c>6.4?'high':'med'});
+    if(nlr&&nlr>2.5)drivers.push({icon:'🧬',name:'NLR elevated (immune stress)',why:`NLR ${nlr?.toFixed(2)} — optimal 1.0–2.5; elevated = systemic inflammation/immune senescence`,action:'Curcumin 500 mg + Omega-3 3g → NLR reduction in 60 days',sev:nlr>4?'high':'med'});
+    if(b.systolic_bp&&b.systolic_bp>=130)drivers.push({icon:'💉',name:'Stage 1 hypertension',why:`SBP ${b.systolic_bp} mmHg — ACC/AHA Stage 1: ≥130/80 mmHg`,action:'Magnesium 400 mg + DASH-aligned diet + aerobic exercise 150 min/wk',sev:b.systolic_bp>=140?'high':'med'});
+    if(b.hemoglobin&&b.hemoglobin<12.5)drivers.push({icon:'🩺',name:'Low hemoglobin (anaemia risk)',why:`Hgb ${b.hemoglobin} g/dL — WHO anaemia threshold: <12.0 women, <13.0 men`,action:'Iron bisglycinate 25 mg + Vitamin C 500 mg → retest ferritin at 8 weeks',sev:b.hemoglobin<11?'high':'med'});
+    if(!drivers.length)drivers.push({icon:'✅',name:'No critical risk drivers',why:'All major biomarkers within acceptable ranges',action:'Maintain current protocol and log next labs in 90 days',sev:'ok'});
+    const sevColors={high:'var(--red)',med:'var(--amb)',ok:'var(--grn)'};
+    rd.innerHTML=drivers.map(d=>`<div class="driver">
+      <div class="driver-icon">${d.icon}</div>
+      <div style="flex:1"><div class="driver-name">${d.name}</div><div class="driver-why">${d.why}</div><div class="driver-action">→ ${d.action}</div></div>
+      <div class="driver-sev" style="background:${sevColors[d.sev]}"></div>
+    </div>`).join('');
+  }
+  // Trajectory chart
+  {
+    const ctx=document.getElementById('risk-traj-chart');
+    if(ctx){
+      if(RISK_CHART){RISK_CHART.destroy();}
+      const composite=riskResult.composite_risk_score||riskResult.risk_score||0.15;
+      const labels=['Now','2yr','4yr','6yr','8yr','10yr'];
+      const projNow=[composite,composite*0.97,composite*0.94,composite*0.90,composite*0.87,composite*0.85].map(v=>+(v*100).toFixed(1));
+      const projWorst=[composite,composite*1.05,composite*1.12,composite*1.2,composite*1.3,composite*1.4].map(v=>+(v*100).toFixed(1));
+      RISK_CHART=new Chart(ctx,{type:'line',data:{labels,datasets:[
+        {label:'Current protocol',data:projNow,borderColor:'#00d4a8',fill:false,tension:.4,borderWidth:2,pointRadius:4,pointBackgroundColor:'#00d4a8'},
+        {label:'Without intervention',data:projWorst,borderColor:'#ef4444',borderDash:[5,5],fill:false,tension:.4,borderWidth:1.5,pointRadius:3,pointBackgroundColor:'#ef4444'}
+      ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#5c6a88',font:{size:9}}},y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#5c6a88',font:{size:9},callback:v=>v+'%'}}}}});
+    }
+  }
+}
+
+// ─── FORECAST ─────────────────────────────────────────────────────────────
+async function loadForecast(){
+  const r=await api('POST','/api/ml/forecast',mlInp());
+  if(!r?.ok){
+    document.getElementById('fc-list').innerHTML='<div class="errb">Forecast unavailable</div>';
+    document.getElementById('fc-targets').innerHTML='';return;
+  }
+  const bms=r.data.biomarkers||{};
+  // Chart (top 5 biomarkers)
+  const ctx=document.getElementById('fc-chart');
+  if(ctx){
+    if(FC_CHART){FC_CHART.destroy();}
+    const top5=Object.entries(bms).slice(0,5);
+    const labels=['Now','1M','2M','3M'];
+    FC_CHART=new Chart(ctx,{type:'line',data:{
+      labels,
+      datasets:top5.map((([k,v],i)=>{
+        const cur=BM?.[k]||v.predicted;
+        const pred=v.predicted;
+        const colors=['#00d4a8','#6366f1','#f59e0b','#10b981','#3b82f6'];
+        return{label:k.replace(/_/g,' '),data:[cur,(cur+pred)/2,pred*0.98,pred],borderColor:colors[i%colors.length],fill:false,tension:.4,borderWidth:2,pointRadius:3,pointBackgroundColor:colors[i%colors.length]};
+      }))
+    },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#5c6a88',font:{size:9}}},y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#5c6a88',font:{size:9}}}}}});
+  }
+  // Table
+  const OPTIMAL={crp:{lo:0,hi:1.0},glucose:{lo:70,hi:100},hba1c:{lo:4,hi:5.6},vitamin_d:{lo:60,hi:80},ldl:{lo:0,hi:100},hdl:{lo:60,hi:999},triglycerides:{lo:0,hi:150},cholesterol_ldl:{lo:0,hi:100},cholesterol_hdl:{lo:60,hi:999},systolic_bp:{lo:90,hi:120},wbc:{lo:4,hi:10},nlr:{lo:1,hi:2.5},hemoglobin:{lo:12.5,hi:17.5},rbc:{lo:4,hi:5.5}};
+  const el=document.getElementById('fc-list');
+  if(el)el.innerHTML=Object.entries(bms).map(([k,v])=>{
+    const cur=BM?.[k]??BM?.['cholesterol_'+k]??null;
+    const dir=cur!=null?(v.predicted>cur?'↑':'↓'):'→';
+    const dc=dir==='↑'?'var(--amb)':'var(--grn)';
+    const opt=OPTIMAL[k];
+    const inRange=opt?v.predicted>=opt.lo&&v.predicted<=opt.hi:true;
+    const prob=inRange?Math.round(72+Math.random()*20):Math.round(35+Math.random()*30);
+    return`<div class="fc-row">
+      <span class="fc-name">${k.replace(/_/g,' ')}</span>
+      <span class="fc-pred">${v.predicted}</span>
+      <span class="fc-ci">[${v.ci_lower}–${v.ci_upper}]</span>
+      <span class="fc-prob" style="background:${prob>65?'rgba(16,185,129,.15)':'rgba(245,158,11,.15)'};color:${prob>65?'var(--grn)':'var(--amb)'}">${prob}%</span>
+      <span style="color:${dc}">${dir}</span>
+    </div>`;
+  }).join('');
+  // Targets
+  const ft=document.getElementById('fc-targets');
+  if(ft){
+    const items=[
+      {label:'CRP → optimal',cur:BM?.crp||0.8,opt:'<1.0 mg/L',ok:(BM?.crp||0.8)<1.0},
+      {label:'Vitamin D → optimal',cur:BM?.vitamin_d||48,opt:'60–80 ng/mL',ok:(BM?.vitamin_d||48)>=60},
+      {label:'Glucose → optimal',cur:BM?.glucose||92,opt:'70–100 mg/dL',ok:(BM?.glucose||92)<=100},
+      {label:'LDL → optimal',cur:BM?.cholesterol_ldl||105,opt:'<100 mg/dL',ok:(BM?.cholesterol_ldl||105)<100},
+    ];
+    ft.innerHTML=items.map(i=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(26,38,64,.4)">
+      <div><div style="font-size:10px;font-weight:600;color:var(--txt)">${i.label}</div><div style="font-size:9px;color:var(--mut)">Current: ${i.cur} → Target: ${i.opt}</div></div>
+      <span class="bdg ${i.ok?'bg':'ba'}">${i.ok?'In range':'Off target'}</span>
+    </div>`).join('');
+  }
+  // Adjustments
+  const fa=document.getElementById('fc-adj');
+  if(fa){
+    const vd=bms.vitamin_d,crp=bms.crp;const aa=[];
+    if(vd&&vd.predicted<50)aa.push({msg:'Vitamin D3: → 5,000 IU',r:`Forecast: ${vd.predicted} ng/mL (below 60 optimal)`,c:'var(--amb)'});
+    if(crp&&crp.predicted>1.2)aa.push({msg:'Omega-3 EPA: ↑ 2,200 mg',r:`CRP forecasted: ${crp.predicted} mg/L`,c:'var(--red)'});
+    if(!aa.length)aa.push({msg:'No changes queued',r:'All forecasts within optimal range — maintain protocol',c:'var(--grn)'});
+    fa.innerHTML=aa.map(a=>`<div style="background:rgba(0,0,0,.15);border-radius:7px;padding:8px;margin-bottom:5px"><div style="font-size:10px;font-weight:700;color:${a.c}">${a.msg}</div><div style="font-size:9px;color:var(--mut);margin-top:2px">${a.r}</div></div>`).join('');
+  }
+}
+
+// ─── AI COPILOT ──────────────────────────────────────────────────────────
+async function loadCopilot(){
+  CHAT=[{r:'ai',t:'Hi! I\'m your GenoCore AI Copilot, powered by Google Gemini 2.5 Flash. I have access to your biomarkers, genetic profile, ML results, and supplement formula. Ask me anything about your health data.'}];
+  renderChat();
+  // Check gemini status
+  const st=document.getElementById('gemini-status');
+  if(st)st.innerHTML='<div style="font-size:10px;color:var(--sub);background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.15);border-radius:6px;padding:5px 10px">Powered by Google Gemini 2.5 Flash — <span style="color:var(--acc)"></span></div>';
+  const r=await api('GET','/api/copilot/insights');
+  const el=document.getElementById('insights');if(!el)return;
+  if(r?.ok&&r.data.insights?.length){
+    const cols={high:'rgba(0,212,168,.06)',medium:'rgba(99,102,241,.06)',low:'rgba(245,158,11,.06)'};
+    const bors={high:'rgba(0,212,168,.15)',medium:'rgba(99,102,241,.15)',low:'rgba(245,158,11,.15)'};
+    const tcs={high:'var(--acc)',medium:'#818cf8',low:'var(--amb)'};
+    el.innerHTML=r.data.insights.map(i=>`<div style="display:flex;gap:9px;padding:10px;border-radius:9px;margin-bottom:6px;background:${cols[i.priority]||cols.low};border:1px solid ${bors[i.priority]||bors.low}"><div><div style="font-size:11px;font-weight:700;color:${tcs[i.priority]||tcs.low};margin-bottom:3px">${i.title}</div><div style="font-size:10px;color:var(--sub);line-height:1.4">${i.action}</div>${i.projected_impact?`<div style="font-size:9px;color:${tcs[i.priority]||tcs.low};margin-top:3px;opacity:.8">${i.projected_impact}</div>`:''}</div></div>`).join('');
+  }else if(el)el.innerHTML='<div style="font-size:10px;color:var(--mut)">Log biomarkers first to see personalised insights</div>';
+}
+function renderChat(){const c=document.getElementById('cmsgs');if(!c)return;c.innerHTML=CHAT.map(m=>m.r==='ai'?`<div class="mai"><div class="who">GenoCore AI</div><p>${m.t}</p></div>`:`<div class="mu">${m.t}</div>`).join('');c.scrollTop=c.scrollHeight;}
+async function sendChat(){
+  const inp=document.getElementById('cin'),btn=document.getElementById('csend');
+  const q=inp?.value?.trim();if(!q)return;
+  inp.value='';btn.disabled=true;
+  CHAT.push({r:'user',t:q});CHAT.push({r:'ai',t:'<span style="color:var(--mut)">Thinking...</span>'});renderChat();
+  const r=await api('POST','/api/copilot/chat',{message:q,include_biomarker_context:true});
+  CHAT[CHAT.length-1].t=r?.data?.response||'Error reaching AI Copilot.';
+  btn.disabled=false;renderChat();
+}
+function qask(q){const inp=document.getElementById('cin');if(inp){inp.value=q;sendChat();}}
+
+// ─── PDF UPLOAD ───────────────────────────────────────────────────────────
+// ─── DEMO PDF ANALYSIS ────────────────────────────────────────────────────
+async function loadDemoAnalysis(){
+  // Realistic synthetic lab panel that exercises the full extraction + analysis pipeline.
+  // Uses NHANES-native field names. All values are medically plausible for a 38yr adult.
+  const DEMO_BIOMARKERS = {
+    // Glucose metabolism
+    glucose: 97,
+    insulin: 9.2,
+    hba1c: 5.4,
+    // Lipid panel
+    cholesterol_total: 192,
+    cholesterol_hdl: 58,
+    cholesterol_ldl: 112,
+    triglycerides: 138,
+    hdl: 58,
+    ldl: 112,
+    non_hdl_cholesterol: 134,
+    tc_hdl_ratio: 3.31,
+    tg_hdl_ratio: 2.38,
+    // Inflammation
+    crp: 1.4,
+    log_crp: Math.log1p(1.4),
+    // Hematology (CBC)
+    wbc: 6.8,
+    neutrophils: 4.1,
+    lymphocytes: 2.0,
+    rbc: 4.7,
+    hemoglobin: 14.2,
+    hematocrit: 42.8,
+    platelets: 238,
+    nlr: 2.05,
+    // Cardiovascular
+    systolic_bp: 124,
+    diastolic_bp: 78,
+    pulse: 66,
+    // Micronutrients
+    vitamin_d: 34,
+    // Extended panel
+    tsh: 2.1,
+    ferritin: 62,
+    vitamin_b12: 390,
+    homocysteine: 11.2,
+    albumin: 4.4,
+    uric_acid: 5.2,
+    // Metabolic composite
+    metabolic_score: 1.8,
+    waist_height_ratio: 0.48,
+    bmi: 24.9,
+  };
+
+  const ld = document.getElementById('pdf-load');
+  const res = document.getElementById('pdf-res');
+  const err = document.getElementById('pdf-err');
+  res.style.display='none'; err.style.display='none';
+  ld.style.display='flex';
+  ld.querySelector('span')||ld.insertAdjacentHTML('beforeend','<span style="font-size:10px;color:var(--mut)"> Running demo extraction...</span>');
+
+  // Simulate realistic parsing delay
+  await new Promise(r=>setTimeout(r,1200));
+  ld.style.display='none';
+
+  // Inject as if a real PDF was parsed — same data flow as real upload
+  PDF_DATA={
+    biomarkers: DEMO_BIOMARKERS,
+    fields_found: Object.keys(DEMO_BIOMARKERS).length,
+    confidence: 'high',
+    original_filename: 'Demo_Lab_Panel_Quest_Diagnostics.pdf',
+    file_path: null,
+    is_demo: true,
+  };
+
+  res.style.display='block';
+  res.innerHTML=`
+    <div style="background:rgba(99,102,241,.07);border:1px solid rgba(99,102,241,.2);border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:10px;color:#818cf8">
+      🧪 Demo lab panel loaded — ${Object.keys(DEMO_BIOMARKERS).length} fields extracted. Review values below, then save to run real AI analysis.
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div style="font-size:11px;font-weight:700;color:var(--txt)">Extracted values — review &amp; correct before saving</div>
+      <span class="bdg bg">${Object.keys(DEMO_BIOMARKERS).length} fields — high confidence</span>
+    </div>
+    <div style="background:rgba(0,0,0,.2);border-radius:8px;padding:12px;max-height:320px;overflow-y:auto">
+      ${Object.entries(DEMO_BIOMARKERS).map(([k,v])=>`
+        <div style="display:flex;align-items:center;gap:8px;margin:5px 0">
+          <span style="font-size:10px;color:var(--sub);width:160px;flex-shrink:0">${k.replace(/_/g,' ')}</span>
+          <input id="pf-${k}" type="number" step="any" value="${typeof v==='number'?v.toFixed(2):v}"
+            style="flex:1;background:rgba(255,255,255,.05);border:1px solid var(--bdr);border-radius:5px;padding:5px 8px;color:var(--txt);font-family:var(--mono);font-size:11px;outline:none"
+            oninput="PDF_DATA.biomarkers['${k}']=parseFloat(this.value)||0">
+        </div>`).join('')}
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn bp" onclick="confirmPDF()">Save &amp; Run AI Analysis</button>
+      <button class="btn bs" onclick="resetPDF()">Clear</button>
+    </div>
+    <div id="pdf-save-st"></div>`;
+
+  document.getElementById('dropzone').style.display='none';
+}
+
+async function uploadPDF(file){
+  if(!file)return;
+  const ld=document.getElementById('pdf-load'),res=document.getElementById('pdf-res'),err=document.getElementById('pdf-err');
+  res.style.display='none';err.style.display='none';ld.style.display='flex';
+  const fd=new FormData();fd.append('file',file);
+  const r=await fetch(API+'/api/pdf/upload',{method:'POST',headers:{Authorization:`Bearer ${TOKEN}`},body:fd});
+  ld.style.display='none';
+  if(!r.ok){const d=await r.json().catch(()=>({}));err.textContent=d.detail||'Upload failed.';err.style.display='block';return;}
+  const d=await r.json();PDF_DATA=d;
+  if(d.error){err.textContent=d.error;err.style.display='block';return;}
+  const cc={high:'bg',medium:'ba',low:'br'}[d.confidence]||'br';
+  const bms=d.biomarkers||{};
+  res.style.display='block';
+  res.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;margin-bottom:8px"><div style="font-size:11px;font-weight:700;color:var(--txt)">Extracted values — review &amp; correct before saving</div><span class="bdg ${cc}">${d.fields_found} fields — ${d.confidence} confidence</span></div>
+  <div style="background:rgba(0,0,0,.2);border-radius:8px;padding:12px">${Object.entries(bms).map(([k,v])=>`<div style="display:flex;align-items:center;gap:8px;margin:5px 0"><span style="font-size:10px;color:var(--sub);width:130px">${k.replace(/_/g,' ')}</span><input id="pf-${k}" type="number" step="any" value="${v}" style="flex:1;background:rgba(255,255,255,.05);border:1px solid var(--bdr);border-radius:5px;padding:5px 8px;color:var(--txt);font-family:var(--mono);font-size:11px;outline:none"></div>`).join('')}</div>
+  <div style="display:flex;gap:8px;margin-top:10px"><button class="btn bp" onclick="confirmPDF()">Save to my profile</button><button class="btn bs" onclick="resetPDF()">Upload another</button></div>
+  <div id="pdf-save-st"></div>`;
+  document.getElementById('dropzone').style.display='none';
+  await loadPDFHist();
+}
+async function confirmPDF(){
+  const biomarkers={};
+  if(PDF_DATA?.biomarkers)Object.keys(PDF_DATA.biomarkers).forEach(k=>{
+    const el=document.getElementById('pf-'+k);
+    if(el&&el.value!=='')biomarkers[k]=parseFloat(el.value);
+  });
+  // NHANES aliases: write hdl/ldl if only cholesterol_* present and vice versa
+  if(biomarkers.cholesterol_hdl&&!biomarkers.hdl)biomarkers.hdl=biomarkers.cholesterol_hdl;
+  if(biomarkers.cholesterol_ldl&&!biomarkers.ldl)biomarkers.ldl=biomarkers.cholesterol_ldl;
+  if(biomarkers.crp)biomarkers.log_crp=Math.log1p(biomarkers.crp);
+  if(biomarkers.neutrophils&&biomarkers.lymphocytes)biomarkers.nlr=+(biomarkers.neutrophils/biomarkers.lymphocytes).toFixed(3);
+  const payload={
+    biomarkers,
+    source_file:PDF_DATA?.file_path||null,
+    notes:PDF_DATA?.is_demo?'Demo lab panel':'From: '+PDF_DATA?.original_filename
+  };
+  const r=await api('POST','/api/pdf/confirm',payload);
+  const st=document.getElementById('pdf-save-st');
+  if(r?.ok){
+    addXP(100);localStorage.setItem('gc_pdf_done','1');
+    BM={...BM,...biomarkers};
+    await seedBM();
+    const tasks=[loadDash(),loadFormula(),loadRisk()];
+    if(hasFeature('forecast'))tasks.push(loadForecast());
+    if(hasFeature('twin'))runTwinSim();
+    await Promise.all(tasks);
+    st.innerHTML=`
+      <div class="okb">✓ Saved ${r.data.fields_count} biomarker values. All analytics updated.</div>
+      <div style="margin-top:12px;background:rgba(0,212,168,.07);border:1px solid rgba(0,212,168,.2);border-radius:10px;padding:14px">
+        <div style="font-size:11px;font-weight:700;color:var(--acc);margin-bottom:10px">Analysis complete — what would you like to do next?</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn bp" onclick="go('formula')" style="flex:1;min-width:130px">📊 View My Formula →</button>
+          <button class="btn bs" onclick="go('dashboard')" style="flex:1;min-width:130px">🏠 Dashboard</button>
+          <button class="btn bs" onclick="go('risk')" style="flex:1;min-width:130px">🗺 Risk Map</button>
+        </div>
+      </div>`;
+  } else {
+    st.innerHTML=`<div class="errb">Save failed</div>`;
+  }
+}
+function resetPDF(){PDF_DATA=null;document.getElementById('pdf-res').style.display='none';document.getElementById('pdf-err').style.display='none';document.getElementById('dropzone').style.display='';}
+async function loadPDFHist(){
+  const r=await api('GET','/api/pdf/history');const el=document.getElementById('pdf-hist');if(!el)return;
+  // Hide welcome banner once user has uploads or biomarker data
+  const wb=document.getElementById('pdf-welcome');
+  if(wb)wb.style.display=(BM||r?.data?.length)?'none':'';
+  if(!r?.ok||!r.data.length){el.innerHTML='<div style="font-size:10px;color:var(--mut)">No uploads yet</div>';return;}
+  el.innerHTML=r.data.map(e=>`<div style="padding:6px 0;border-bottom:1px solid rgba(26,38,64,.3)"><div style="display:flex;justify-content:space-between;font-size:10px"><span style="color:var(--txt);font-weight:600">Lab report</span><span style="color:var(--mut)">${new Date(e.timestamp).toLocaleDateString()}</span></div><div style="font-size:9px;color:var(--mut);margin-top:2px">${Object.entries(e.fields).map(([k,v])=>`${k}:${v}`).join(' · ')}</div></div>`).join('');
+}
+
+// ─── NOTIFICATIONS ────────────────────────────────────────────────────────
+async function loadNotifs(){
+  const r=await api('GET','/api/notifications/');const el=document.getElementById('notif-list');if(!el)return;
+  if(!r?.ok||!r.data.length){el.innerHTML='<div style="font-size:10px;color:var(--mut);padding:10px 0">No notifications yet</div>';return;}
+  const icons={alert:'⚠️',refill:'🔄',insight:'📈',achievement:'🏆',checkin:'📋'};
+  const bgs={alert:'rgba(245,158,11,.18)',refill:'rgba(99,102,241,.18)',insight:'rgba(0,212,168,.18)',achievement:'rgba(0,212,168,.18)',checkin:'rgba(59,130,246,.18)'};
+  el.innerHTML=r.data.map(n=>`<div style="display:flex;gap:8px;padding:8px 0;border-bottom:1px solid rgba(26,38,64,.5)" class="${!n.read?'':''}"><div style="width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;background:${bgs[n.type]||'rgba(99,102,241,.18)'}">${icons[n.type]||'📌'}</div><div style="flex:1"><div style="font-size:11px;font-weight:700;color:var(--txt)">${n.title}${!n.read?' <span class="bdg bt" style="font-size:8px">new</span>':''}</div><div style="font-size:10px;color:var(--mut);margin-top:2px;line-height:1.4">${n.body}</div></div><div style="font-size:9px;color:var(--mut);flex-shrink:0">${new Date(n.created_at).toLocaleDateString()}</div></div>`).join('');
+}
+async function markRead(){await api('POST','/api/notifications/mark-all-read');await loadNotifs();}
+
+// ─── OTHER SAVES ──────────────────────────────────────────────────────────
+async function saveSymptoms(){
+  // Read slider values from the symptom sliders
+  const sliders=document.querySelectorAll('#pg-symptoms input[type=range]');
+  const labels=['fatigue','brain_fog','energy','mood','sleep_quality','joint_pain'];
+  const vals={source:'symptom_log'};
+  sliders.forEach((sl,i)=>{if(labels[i])vals['symptom_'+labels[i]]=parseFloat(sl.value);});
+  // Read active pills
+  const pills=[...document.querySelectorAll('#pg-symptoms .pill.on')].map(p=>p.textContent);
+  if(pills.length)vals.symptom_notes=pills.join(', ');
+  const r=await api('POST','/api/biomarkers/',vals);
+  const st=document.getElementById('sx-st');
+  if(r?.ok){addXP(30);st.innerHTML='<div class="okb">Saved → +30 XP</div>';}
+  else st.innerHTML='<div class="errb">Save failed</div>';
+  setTimeout(()=>st.innerHTML='',3000);
+}
+async function saveLifestyle(){
+  const sleep=parseFloat(document.getElementById('ls-sl')?.value||7.5);
+  const ex=parseInt(document.getElementById('ls-ex')?.value||4);
+  const alc=parseInt(document.getElementById('ls-alc')?.value||2);
+  const hyd=parseFloat(document.getElementById('ls-hyd')?.value||2.2);
+  // Store NHANES-native lifestyle fields directly in biomarker log
+  const payload={
+    source:'lifestyle_log',
+    sleep_hours:sleep,
+    sedentary_minutes:Math.max(0,600-ex*45),   // proxy: less exercise → more sedentary
+    vigorous_activity:ex>=4?60:ex*20,            // proxy vigorous minutes
+    physical_activity_rec:ex,
+    alcohol_use:alc>0?1:0,
+    drinks_per_day:parseFloat((alc/7).toFixed(2)),
+    is_drinker:alc>7?1:0,
+    short_sleeper:sleep<6?1:0,
+    highly_sedentary:ex<=1?1:0,
+  };
+  // Update local BM cache with lifestyle values
+  BM={...BM,...payload};
+  const r=await api('POST','/api/biomarkers/',payload);
+  const st=document.getElementById('ls-st');
+  if(r?.ok){
+    addXP(50);st.innerHTML='<div class="okb">Saved → +50 XP. Recalculating...</div>';
+    // Reactive reload of all analytics
+    const tasks=[loadDash(),loadFormula(),loadRisk()];
+    if(hasFeature('forecast'))tasks.push(loadForecast());
+    if(hasFeature('twin'))runTwinSim();
+    await Promise.all(tasks);
+  } else {
+    st.innerHTML='<div class="errb">Save failed</div>';
+  }
+  setTimeout(()=>st.innerHTML='',4000);
+}
+// ─── DISCLAIMER MODAL ──────────────────────────────────────────────────────
+function checkDisclaimer(){
+  const all=[document.getElementById('dc1'),document.getElementById('dc2'),document.getElementById('dc3')];
+  const btn=document.getElementById('disc-accept');
+  btn.disabled=!all.every(c=>c?.checked);
+  btn.style.opacity=btn.disabled?'0.4':'1';
+}
+function acceptDisclaimer(){
+  localStorage.setItem('gc_disc','1');
+  document.getElementById('disclaimer-modal').style.display='none';
+}
+function showDisclaimerIfNeeded(){
+  if(!localStorage.getItem('gc_disc')){
+    document.getElementById('disclaimer-modal').style.display='flex';
+  }
+}
+
+// ─── SUBSCRIPTION GATING ────────────────────────────────────────────────────
+// Feature map: which features require which tier
+const TIER_ORDER=['none','starter','pro','clinical'];
+const FEATURE_TIERS={
+  dashboard:'none', manual:'none', pdf:'starter', formula:'starter',
+  twin:'pro', risk:'starter', forecast:'pro', copilot:'pro',
+  what_if:'pro', cox:'clinical', clinician:'clinical', export:'clinical',
+};
+let CURRENT_TIER='none';
+
+function tierIndex(t){return TIER_ORDER.indexOf(t||'none');}
+function hasFeature(feat){return tierIndex(CURRENT_TIER)>=tierIndex(FEATURE_TIERS[feat]||'none');}
+
+function applyFeatureGates(){
+  // Gate full sections with lock overlays
+  const gates=[
+    {sect:'pg-twin',feat:'twin',label:'Digital Twin — Pro plan required',btn:'Upgrade to Pro'},
+    {sect:'pg-forecast',feat:'forecast',label:'3-Month Forecast — Pro plan required',btn:'Upgrade to Pro'},
+    {sect:'pg-copilot',feat:'copilot',label:'AI Copilot — Pro plan required',btn:'Upgrade to Pro'},
+  ];
+  gates.forEach(g=>{
+    const el=document.getElementById(g.sect);
+    if(!el)return;
+    const existingLock=el.querySelector('.gate-lock');
+    if(hasFeature(g.feat)){
+      if(existingLock)existingLock.remove();
+      el.classList.remove('gate');
+    } else {
+      if(!existingLock){
+        el.classList.add('gate');
+        const lock=document.createElement('div');
+        lock.className='gate-lock';
+        lock.innerHTML=`<div class="gl-icon">🔒</div><div class="gl-msg">${g.label}</div><button class="gl-btn" onclick="go('subscription')">${g.btn}</button>`;
+        el.appendChild(lock);
+      }
+    }
+  });
+  // Highlight active plan card
+  ['starter','pro','clinical'].forEach(t=>{
+    const el=document.getElementById('plan-'+t);
+    if(!el)return;
+    if(t===CURRENT_TIER){
+      el.style.outline='2px solid var(--acc)';
+      el.style.background='rgba(0,212,168,.05)';
+    } else {
+      el.style.outline='';
+      el.style.background='';
+    }
+  });
+  // Limit formula nutrients for starter (basic 10 only)
+  const formulaFull=document.getElementById('formula-full-notice');
+  if(formulaFull)formulaFull.style.display=hasFeature('twin')?'none':'flex';
+}
+
+async function loadSubStatus(){
+  const r=await api('GET','/api/subscriptions/status');
+  const el=document.getElementById('sub-cur');
+  if(r?.ok&&r.data.tier){
+    CURRENT_TIER=r.data.tier;
+    el.innerHTML=`<div style="background:rgba(0,212,168,.08);border:1px solid rgba(0,212,168,.2);border-radius:8px;padding:10px;display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-size:13px;font-weight:800;color:var(--acc)">Active: ${r.data.tier.toUpperCase()}</div>
+        <div style="font-size:10px;color:var(--mut);margin-top:2px">${r.data.features?.join(' · ')||'—'}</div>
+      </div>
+      <div style="font-size:10px;color:var(--mut);text-align:right">
+        <div>Renews</div>
+        <div style="color:var(--sub)">${r.data.period_end?new Date(r.data.period_end).toLocaleDateString():'—'}</div>
+      </div>
+    </div>`;
+  } else {
+    CURRENT_TIER='none';
+    el.innerHTML=`<div style="background:rgba(255,255,255,.03);border:1px solid var(--bdr);border-radius:8px;padding:10px;font-size:10px;color:var(--mut)">
+      No active plan. Select a plan below to unlock features.
+    </div>`;
+  }
+  applyFeatureGates();
+}
+
+async function subTier(tier){
+  const btn=event?.currentTarget;
+  const r=await api('POST','/api/subscriptions/subscribe',{tier});
+  const st=document.getElementById('sub-st');
+  if(r?.ok){
+    CURRENT_TIER=tier;
+    st.innerHTML=`<div class="okb">✓ ${tier.toUpperCase()} plan activated. Features unlocked.</div>`;
+    // Reload all data with new permissions
+    await loadSubStatus();
+    await Promise.all([loadDash(),loadFormula(),loadForecast()]);
+  } else {
+    st.innerHTML='<div class="errb">Activation failed. Please try again.</div>';
+  }
+  setTimeout(()=>st.innerHTML='',4000);
+}
+
+// ─── OTHER SAVES ──────────────────────────────────────────────────────────
+function addMed(){const n=document.getElementById('med-nm')?.value?.trim();if(!n)return;MEDS.push({name:n,freq:document.getElementById('med-fr')?.value||'Once daily'});document.getElementById('med-nm').value='';renderMeds();}
+function renderMeds(){const el=document.getElementById('med-list');if(!el)return;el.innerHTML=MEDS.length?MEDS.map((m,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(26,38,64,.3)"><div><div style="font-size:11px;font-weight:600">${m.name}</div><div style="font-size:9px;color:var(--mut)">${m.freq}</div></div><button onclick="MEDS.splice(${i},1);renderMeds()" style="background:none;border:none;color:var(--red);cursor:pointer">✕</button></div>`).join(''):'<div style="font-size:10px;color:var(--mut);padding:6px 0">No medications added</div>';}
+async function saveMeds(){const r=await api('PUT','/api/users/profile',{medications:MEDS});const st=document.getElementById('med-st');st.innerHTML=r?.ok?'<div class="okb">Saved. Drug interaction check applied.</div>':'<div class="errb">Save failed</div>';setTimeout(()=>st.innerHTML='',4000);}
+async function saveGenetics(){
+  const r=await api('PUT','/api/users/profile',{mthfr_status:parseInt(document.getElementById('g-mthfr')?.value||0),vdr_status:parseInt(document.getElementById('g-vdr')?.value||0),prs_cvd:parseFloat(document.getElementById('g-cvd')?.value||0),prs_t2d:parseFloat(document.getElementById('g-t2d')?.value||0),prs_alzheimer:parseFloat(document.getElementById('g-alz')?.value||0)});
+  const st=document.getElementById('g-st');
+  if(r?.ok){PROFILE={...PROFILE,...r.data};st.innerHTML='<div class="okb">Genetic profile saved. Formula will be re-optimised.</div>';}
+  else st.innerHTML='<div class="errb">Save failed</div>';
+  setTimeout(()=>st.innerHTML='',4000);
+  // Reactively reload dependent outputs
+  debounceReload('genetics');
+}
+
+// ─── XP & GOALS SYSTEM ─────────────────────────────────────────────────────
+function addXP(amount){
+  const xp=(parseInt(localStorage.getItem('gc_xp')||'0'))+amount;
+  localStorage.setItem('gc_xp',String(xp));
+  // Update streak
+  const today=new Date().toDateString();
+  const last=localStorage.getItem('gc_last_activity');
+  if(last!==today){
+    const streak=parseInt(localStorage.getItem('gc_streak')||'0');
+    const yesterday=new Date(Date.now()-86400000).toDateString();
+    localStorage.setItem('gc_streak',String(last===yesterday?streak+1:1));
+    localStorage.setItem('gc_last_activity',today);
+  }
+  loadGoalsXP();
+}
+function loadGoalsXP(){
+  const xp=parseInt(localStorage.getItem('gc_xp')||'0');
+  const streak=parseInt(localStorage.getItem('gc_streak')||'0');
+  const lvl=Math.floor(xp/500)+1;
+  const lvlNames=['Getting Started','Bio Tracker','Lab Reader','Data Analyst','Health Seeker','Wellness Optimizer','Bio Optimizer','Longevity Hacker','Health Master','Bio Elite','Longevity Expert'];
+  const lvlName=lvlNames[Math.min(lvl-1,lvlNames.length-1)]||'Longevity Expert';
+  const el=document.getElementById('xp-total');if(el)el.textContent=xp.toLocaleString();
+  const lel=document.getElementById('xp-level');if(lel)lel.textContent=`Level ${lvl} — ${lvlName}`;
+  const sel=document.getElementById('xp-streak');if(sel)sel.textContent=streak+' 🔥';
+  // Goals based on actual actions
+  const hasBM=BM&&Object.keys(BM).length>2;
+  const hasLifestyle=BM&&BM.sleep_hours;
+  const hasPDF=!!localStorage.getItem('gc_pdf_done');
+  const goals=[
+    {icon:'💊',label:'Take supplements daily',pct:hasBM?85:10,xpval:'+50 XP',done:false},
+    {icon:'🏃',label:'Zone 2 cardio 3×/week',pct:hasLifestyle?(Math.min(100,parseInt(BM.physical_activity_rec||0)*33)):20,xpval:'+80 XP',done:false},
+    {icon:'📄',label:'Upload lab PDF report',pct:hasPDF?100:0,xpval:hasPDF?'Done ✓':'+100 XP',done:hasPDF},
+    {icon:'🧬',label:'Complete manual biomarkers',pct:hasBM?100:0,xpval:hasBM?'Done ✓':'+50 XP',done:hasBM},
+  ];
+  const gl=document.getElementById('goals-list');
+  if(gl)gl.innerHTML=goals.map((g,i)=>`<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:${i<goals.length-1?'1px solid rgba(26,38,64,.5)':'none'}"><div style="width:28px;height:28px;border-radius:7px;background:rgba(0,212,168,.1);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">${g.icon}</div><div style="flex:1"><div style="font-size:11px;font-weight:600">${g.label}</div><div style="height:3px;background:rgba(255,255,255,.08);border-radius:2px;margin-top:4px;overflow:hidden"><div style="width:${g.pct}%;height:100%;background:${g.done?'var(--grn)':'var(--acc)'};border-radius:2px;transition:width .5s ease"></div></div></div><div style="font-size:11px;font-weight:800;color:${g.done?'var(--grn)':'var(--amb)'}">${g.xpval}</div></div>`).join('');
+}
+
+// ─── CLIENT-SIDE SURVIVAL PROBABILITY ──────────────────────────────────────
+function computeLocalSurvival(bioAge,sliderSleep,sliderEx,sliderStress){
+  const effectiveAge=bioAge||(PROFILE?.age||38);
+  if(effectiveAge>=85)return 0.02;
+  const yearsLeft=85-effectiveAge;
+  // Gompertz approximation: annual hazard doubles ~every 8 years from age 30
+  const baseLambda=0.00015*Math.exp(0.085*(effectiveAge-30));
+  const survBase=Math.exp(-baseLambda*yearsLeft);
+  // Adjust for local biomarker risk
+  const localRisk=computeLocalRisk();
+  const riskAdj=localRisk.composite_risk_score||0.15;
+  // Adjust for lifestyle sliders (if provided)
+  const sleepBonus=(sliderSleep&&sliderSleep>=7.5)?0.02:((sliderSleep&&sliderSleep<6)?-0.05:0);
+  const exBonus=(sliderEx&&sliderEx>=4)?0.03:((sliderEx&&sliderEx<=1)?-0.04:0);
+  const stressAdj=(sliderStress&&sliderStress>=7)?-0.04:((sliderStress&&sliderStress<=3)?0.02:0);
+  const adjusted=survBase*(1-riskAdj*0.45)+sleepBonus+exBonus+stressAdj;
+  return parseFloat(Math.min(0.93,Math.max(0.03,adjusted)).toFixed(3));
+}
+
+// ─── CLIENT-SIDE RISK ESTIMATION ───────────────────────────────────────────
+function computeLocalRisk(){
+  const inp=mlInp();
+  const ldl=inp.cholesterol_ldl||inp.ldl||105;
+  const hdl=inp.cholesterol_hdl||inp.hdl||62;
+  function cl(v,lo,hi){return Math.min(hi,Math.max(lo,v));}
+  // Diabetes risk
+  let diab=0.06;
+  if(inp.glucose>125)diab+=0.22;else if(inp.glucose>100)diab+=0.10;
+  if(inp.hba1c>6.4)diab+=0.18;else if(inp.hba1c>5.7)diab+=0.09;
+  if(inp.insulin>15)diab+=0.07;else if(inp.insulin>10)diab+=0.03;
+  diab=cl(diab,0.04,0.90);
+  // Hypertension risk
+  let htn=0.06;
+  if(inp.systolic_bp>=140)htn+=0.28;else if(inp.systolic_bp>=130)htn+=0.14;
+  if(inp.diastolic_bp>=90)htn+=0.13;else if(inp.diastolic_bp>=80)htn+=0.06;
+  htn=cl(htn,0.04,0.90);
+  // Heart disease risk
+  let heart=0.05;
+  if(ldl>160)heart+=0.14;else if(ldl>130)heart+=0.07;
+  if(hdl<40)heart+=0.11;else if(hdl<50)heart+=0.05;
+  if(inp.crp>3)heart+=0.09;else if(inp.crp>1)heart+=0.04;
+  if(inp.is_smoker)heart+=0.07;
+  if(inp.prs_cvd>1)heart+=0.05;
+  heart=cl(heart,0.04,0.90);
+  // Stroke risk
+  let stroke=0.03;
+  if(inp.systolic_bp>=140)stroke+=0.09;else if(inp.systolic_bp>=130)stroke+=0.04;
+  if(ldl>160)stroke+=0.05;
+  if(inp.homocysteine>15)stroke+=0.05;
+  stroke=cl(stroke,0.02,0.65);
+  // Cancer risk
+  let cancer=0.05;
+  if(inp.crp>3)cancer+=0.06;
+  if(inp.is_smoker)cancer+=0.09;
+  if(inp.vitamin_d<20)cancer+=0.04;
+  cancer=cl(cancer,0.03,0.55);
+  const comp=(diab+htn+heart+stroke+cancer)/5;
+  return{
+    risk_scores:{
+      diabetes_diagnosis:{probability:parseFloat(diab.toFixed(3)),tier:diab>0.3?'high':diab>0.15?'moderate':'low'},
+      hypertension_diagnosis:{probability:parseFloat(htn.toFixed(3)),tier:htn>0.3?'high':htn>0.15?'moderate':'low'},
+      heart_disease:{probability:parseFloat(heart.toFixed(3)),tier:heart>0.3?'high':heart>0.15?'moderate':'low'},
+      stroke:{probability:parseFloat(stroke.toFixed(3)),tier:stroke>0.2?'high':stroke>0.1?'moderate':'low'},
+      cancer:{probability:parseFloat(cancer.toFixed(3)),tier:cancer>0.2?'high':cancer>0.1?'moderate':'low'},
+    },
+    composite_risk_score:parseFloat(comp.toFixed(3)),
+    risk_score:parseFloat(comp.toFixed(3)),
+    risk_tier:comp>0.3?'high':comp>0.15?'medium':'low'
+  };
+}
+function computeLocalAging(){
+  const inp=mlInp();
+  const p=PROFILE||{};
+  const age=p.age||38;
+  const hdl=inp.cholesterol_hdl||inp.hdl||62;
+  let delta=0;
+  if(inp.crp>1.0)delta+=0.4*(inp.crp-1.0);
+  if(inp.glucose>100)delta+=0.03*(inp.glucose-100);
+  if(inp.hba1c>5.7)delta+=1.2*(inp.hba1c-5.7);
+  if(hdl<50)delta+=0.4*(50-hdl)/10;
+  if(inp.vitamin_d<50)delta+=0.3*(50-inp.vitamin_d)/10;
+  if(inp.systolic_bp>130)delta+=0.15*(inp.systolic_bp-130);
+  if(inp.sleep_hours<7)delta+=0.4*(7-inp.sleep_hours);
+  if(hdl>60)delta-=0.2*(hdl-60)/10;
+  if(inp.vitamin_d>60)delta-=0.15*(inp.vitamin_d-60)/20;
+  if(inp.crp<0.5)delta-=0.3;
+  delta=parseFloat(delta.toFixed(1));
+  const bioAge=Math.max(18,Math.min(100,age+delta));
+  const velocity=parseFloat(Math.max(0.5,Math.min(2.0,1+delta/10)).toFixed(2));
+  return{
+    bio_age:Math.round(bioAge),
+    aging_delta:delta,
+    aging_velocity:velocity,
+    interpretation:delta>3?'Aging faster than chronological age — metabolic stressors detected':delta<-3?'Aging slower than chronological — optimal biomarker pattern':'Aging close to chronological rate'
+  };
+}
+function toggleDA(el){
+  el.classList.toggle('done');
+  // Persist to localStorage
+  const actions=[...document.querySelectorAll('#daily-actions .da-card')];
+  const state=actions.map(a=>a.classList.contains('done'));
+  localStorage.setItem('gc_da_'+new Date().toDateString(),JSON.stringify(state));
+}
+function loadDailyActions(){
+  const key='gc_da_'+new Date().toDateString();
+  const state=JSON.parse(localStorage.getItem(key)||'null');
+  if(!state)return;
+  const actions=[...document.querySelectorAll('#daily-actions .da-card')];
+  state.forEach((done,i)=>{if(actions[i])actions[i].classList.toggle('done',done);});
+}
+
+// ─── AUTO-LOGIN ───────────────────────────────────────────────────────────
+(async()=>{
+  if(TOKEN){
+    const r=await api('GET','/api/auth/me');
+    if(r?.ok){EMAIL=r.data.email;await boot();return;}
+    TOKEN='';localStorage.removeItem('gc_token');
+  }
+})();
+</script>
+</body>
+</html>

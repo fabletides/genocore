@@ -1,0 +1,48 @@
+# GenoCore — Python dependencies
+# Install: pip install -r requirements.txt
+
+# ── Web Framework ──────────────────────────────────────────────────────────────
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+python-multipart==0.0.12
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+
+# ── Database ───────────────────────────────────────────────────────────────────
+sqlalchemy==2.0.36
+psycopg2-binary==2.9.10   # PostgreSQL driver (falls back to SQLite in dev)
+alembic==1.14.0
+
+# ── ML Core ───────────────────────────────────────────────────────────────────
+numpy==1.26.4
+pandas==2.2.3
+scikit-learn==1.5.2
+lightgbm==4.5.0
+xgboost==2.1.2
+torch==2.4.1
+optuna==4.1.0
+mlflow==2.18.0
+shap==0.46.0
+
+# ── Survival Analysis ─────────────────────────────────────────────────────────
+lifelines==0.29.0
+
+# ── Data Processing ────────────────────────────────────────────────────────────
+scipy==1.14.1
+joblib==1.4.2
+
+# ── Validation ────────────────────────────────────────────────────────────────
+pydantic[email]==2.10.3
+pydantic-settings==2.6.1
+
+# ── Observability ─────────────────────────────────────────────────────────────
+sentry-sdk[fastapi]==2.19.2
+prometheus-fastapi-instrumentator==7.0.0
+
+# ── PDF OCR (lab report parsing) ──────────────────────────────────────────────
+pypdf==5.1.0
+
+# ── Testing ───────────────────────────────────────────────────────────────────
+pytest==8.3.4
+pytest-asyncio==0.24.0
+httpx==0.28.1
