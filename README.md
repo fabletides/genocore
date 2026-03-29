@@ -1,5 +1,5 @@
 # GenoCore — AI-Powered Precision Nutrition & Longevity Platform
-
+MADE FOR INTERNATIONAL COMPETITION INFOMATRIX ASIA 2026
 Production-grade monolithic FastAPI server with integrated ML engines, PostgreSQL/TimescaleDB, and full API.
 
 ## Quick Start (SQLite dev mode — zero external deps)
